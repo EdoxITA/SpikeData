@@ -1,5 +1,12 @@
 # Changelog
 
+## Non pubblicato
+- Nuovo tasto “Punto avversario: ace”: punto a loro e punto esatto del nostro campo in cui è caduta la battuta (tocco, oppure tieni premuto e trascina). Anche un punto “a loro” messo a mano si può completare come ace avversario.
+- Punto avversario su attacco: anche qui il punto di caduta nel nostro campo si tocca con precisione (la zona si ricava dal punto). Il riquadro è più compatto.
+- Statistiche: “Punti avversari su battuta (ace)” per zona e mappa “Nostro campo · dove fanno punto” (attacchi e ace). Time-out: consiglio sugli ace subiti per zona (conta anche quelli segnati sulla ricezione).
+- Time-out: nel conteggio “nostri errori” non entrano più i punti di merito avversario e i punti ancora da completare.
+- Su schermi bassi, quando il riquadro zone non ci sta tutto, la pagina si ferma all’inizio del riquadro invece che alla fine.
+
 ## Versione 31 · 26 novembre 2026
 - Punto esatto per attacco e battuta (modalità avanzata): al posto delle sei zone del campo avversario si tocca il punto preciso in cui cade la palla; tenendo premuto e trascinando si aggiusta, al rilascio si conferma. La zona si ricava dal punto, quindi le statistiche per zona non cambiano. In Statistiche → Zone c’è la mappa “Punti esatti”; nell’Excel due colonne nuove nel foglio Azioni.
 - Scout dei punti avversari: nel riquadro di “Punto avversario (attacco)” si sceglie il ruolo di chi ha attaccato (banda, opposto, centrale, palleggio; nessun nome e nessun numero); la zona di partenza viene proposta dal ruolo. Nel time-out compare “Cosa sapere sugli avversari” con i consigli (es. l’opposto fa punto soprattutto in zona 5). In Statistiche, PDF ed Excel il riepilogo per ruolo. Nuovo interruttore “Scout punti avversari” in Impostazioni: il tasto ora c’è anche in modalità semplice.

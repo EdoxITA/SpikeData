@@ -29,6 +29,7 @@ Ambiente: Chromium headless (Playwright) su Linux, viewport simulati di telefono
 | **t31** | Punto esatto: tocco e trascinamento (mouse e dito), zona ricavata dal punto, bordi, battuta sbagliata senza campo, dati conservati dopo ricarica, mappa in Statistiche, correzione su azione non recente, azione vecchia con sola zona, cambio fondamentale | 42/42 |
 | **t32** | Altri riquadri zone dopo la modifica: ricezione, alzata, attacco sbagliato e sporcato, punto avversario, annulla, punto a mano, Statistiche | 22/22 |
 | **t34** | Punti avversari per ruolo: chip, zona proposta, salvataggio, elenco, dati dopo ricarica, consigli nel time-out, tabella in Statistiche, ruolo aggiunto dopo, interruttore (anche in modalità semplice) | 38/38 |
+| **t35** | Ace avversario: punto a loro, punto esatto nel nostro campo (tocco e trascinamento), zona ricavata, elenco, ricarica, consiglio nel time-out, Statistiche e mappa, correzione, punto a mano completato come ace, eliminazione; punto esatto anche per l’attacco avversario | 38/38 |
 | SQL locale `sec_test_scout` | Blocco scout, subentro, ruoli (sola visione non subentra), archiviazione | 15/15 |
 | Tutte le suite precedenti | regressione | tutte superate |
 
