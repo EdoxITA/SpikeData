@@ -2,6 +2,8 @@
 
 ## Non pubblicato
 - Punto esatto per attacco e battuta (modalità avanzata): al posto delle sei zone del campo avversario si tocca il punto preciso in cui cade la palla; tenendo premuto e trascinando si aggiusta, al rilascio si conferma. La zona si ricava dal punto, quindi le statistiche per zona non cambiano. In Statistiche → Zone c’è la mappa “Punti esatti”; nell’Excel due colonne nuove nel foglio Azioni.
+- Scout dei punti avversari: nel riquadro di “Punto avversario (attacco)” si sceglie il ruolo di chi ha attaccato (banda, opposto, centrale, palleggio; nessun nome e nessun numero); la zona di partenza viene proposta dal ruolo. Nel time-out compare “Cosa sapere sugli avversari” con i consigli (es. l’opposto fa punto soprattutto in zona 5). In Statistiche, PDF ed Excel il riepilogo per ruolo. Nuovo interruttore “Scout punti avversari” in Impostazioni: il tasto ora c’è anche in modalità semplice.
+- Statistiche → Zone: le mappe dicono “Campo avversario” e “Nostri attacchi / Nostre battute” invece di “Loro”.
 - “Correggi le zone” ora funziona anche sulle azioni non recenti (prima si apriva solo sull’ultima).
 
 ## Versione 30 · 2 novembre 2026

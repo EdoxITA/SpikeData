@@ -293,6 +293,8 @@ tfoot td{font-weight:600;border-top:2px solid var(--line)}
 .pcourt .phx,.pcourt .phy{background:#fff;opacity:0}
 .pcourt .phx{left:0;right:0;height:1px}.pcourt .phy{top:0;bottom:0;width:1px}
 .pcourt.drag .phx,.pcourt.drag .phy{opacity:.95}
+.zp .chips.orl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.zp .chips.orl button{padding:0 2px;font-size:14px;min-width:0}
 .zal{grid-column:1 / -1;height:0;border-top:2px dashed var(--mute);opacity:.6;margin:1px 0}
 .znet{height:6px;border-radius:3px;background:var(--ink);margin:6px 0;position:relative}
 .zmap{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px}
@@ -581,6 +583,10 @@ tr.srow2{cursor:pointer}tr.srow2[aria-selected="true"] td{background:var(--accen
       <div><b>Formazione e rotazioni</b><div class="note">A inizio set inserisci i sei in campo e il libero: lo scout mostra solo chi è in campo e le rotazioni si aggiornano da sole quando conquistiamo il servizio. Cambi e doppi cambi si registrano in un tocco. In Statistiche compare il rendimento per rotazione.</div></div>
       <button id="rotBtn" data-act="rot" aria-pressed="true">Attiva</button>
     </div>
+    <div class="card switch">
+      <div><b>Scout punti avversari</b><div class="note">In Scout compare il tasto “Punto avversario (attacco)”: segni il ruolo di chi ha attaccato (banda, opposto, centrale, palleggio: nessun nome e nessun numero) e le zone. Nel time-out trovi anche i consigli sugli avversari.</div></div>
+      <button id="oppBtn" data-act="oppsw" aria-pressed="true">Attivo</button>
+    </div>
   </section>
   <div class="save" id="saveState"></div>
   <div class="sheet" id="sheet" hidden></div>
@@ -613,7 +619,7 @@ function two(f){return f==='R'||f==='D'}
 function ocol(e){return (e.sp||(two(e.f)&&e.o==='-'&&!e.ace))?'var(--o-minus)':COL[e.o]}
 function osym(e){return e.sp?(fd(e.f).dirtySym||'↩'):(two(e.f)&&e.ace)?'✕':OSYM[e.o]}
 
-var state={events:[],set:1,score:{},roles:{},auto:true,adv:false,extra:[],edits:{},absent:{},rally:[],first:{},lineup:{},subs:[],rot:true,meta:{opp:'',date:'',home:''},mid:null,updated:0};
+var state={events:[],set:1,score:{},roles:{},auto:true,adv:false,extra:[],edits:{},absent:{},rally:[],first:{},lineup:{},subs:[],rot:true,opp:true,meta:{opp:'',date:'',home:''},mid:null,updated:0};
 var ui={zo:null,zp:null,fPl:null,delArm:null,edit:null,msgE:'',player:null,fund:null,tab:'scout',fSet:'all',fFund:'B',flash:'',sPl:null,sFund:'B',arDel:null,lu:null,sub:null,bench:false,luAsked:{},fl:false,allF:null,ev:null,evUndo:[]};
 var docRef=null,writing=false,dirty=false,HOOK={};
 var LS='scout-volley-v1';
@@ -634,6 +640,9 @@ var OPP=[{k:'B',n:'Battuta sbagliata'},{k:'A',n:'Attacco sbagliato'},{k:'F',n:'F
 var OEF={k:'OE',n:'Errore avversario',lab:{'+':'Errore avversario'}};
 /* punto delle avversarie su attacco: z.a = zona del nostro campo dove cade la palla, z.b = zona da cui attaccano (loro numerazione) */
 var OAF={k:'OA',n:'Punto avversario',team:1,lab:{'-':'Attacco avversario'}};
+/* ruolo di chi ha fatto il punto (rl): solo il ruolo, mai nomi o numeri degli avversari */
+var OROLE=[{k:'S',n:'Banda',a:'Le bande',pl:1,z:4},{k:'O',n:'Opposto',a:'L’opposto',z:2},{k:'C',n:'Centrale',a:'I centrali',pl:1,z:3},{k:'P',n:'Palleggio',a:'Il palleggio'}];
+function orole(k){for(var i=0;i<OROLE.length;i++)if(OROLE[i].k===k)return OROLE[i];return null}
 var PTF={k:'PT',n:'Punto',lab:{'+':'a noi · da completare','-':'a loro · da completare'}};
 function oppName(x){for(var i=0;i<OPP.length;i++)if(OPP[i].k===x)return OPP[i].n;return 'Errore'}
 function who(e){return e.f==='PT'?'Punto':e.f==='OE'||e.f==='OA'?'Avversario':e.p?e.p+' '+pname(e.p):'Squadra'}
@@ -665,7 +674,7 @@ function persist(){
 function flush(){
   if(writing||!dirty)return;
   writing=true;dirty=false;setSaveState('Salvataggio…');
-  var body={savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()};
+  var body={savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,opp:state.opp,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()};
   docRef.set(body).then(function(){writing=false;setSaveState('Salvato');if(dirty)flush()},
     function(){writing=false;setSaveState('Salvato su questo dispositivo (cloud non disponibile)')});
 }
@@ -695,7 +704,7 @@ function cleanEv(e){
   if(e.tg!=null){var tg=cleanN(e.tg);if(tg!=null)r.tg=tg}
   if(e.f==='OE')r.x=({B:1,A:1,F:1,X:1})[e.x]?e.x:'X';
   if(e.f==='PT'){r.o=r.pt==='them'?'-':'+'}
-  if(e.f==='OA')r.o='-';
+  if(e.f==='OA'){r.o='-';if(orole(e.rl))r.rl=e.rl}
   if(typeof e.ed==='number')r.ed=e.ed;
   return r}
 function cleanRoster(){
@@ -721,7 +730,7 @@ function adopt(d){
   state.set=d.set||1;state.score=d.score||{};state.roles=d.roles||{};
   state.auto=d.auto!==false;state.adv=d.adv===true;state.extra=Array.isArray(d.extra)?d.extra:[];state.edits=d.edits||{};state.absent=d.absent||{};
   state.rally=Array.isArray(d.rally)?d.rally:[];state.first=d.first||{};
-  state.lineup=d.lineup||{};state.subs=Array.isArray(d.subs)?d.subs:[];state.rot=d.rot!==false;state.meta=d.meta||{opp:'',date:'',home:''};state.mid=d.mid||null;
+  state.lineup=d.lineup||{};state.subs=Array.isArray(d.subs)?d.subs:[];state.rot=d.rot!==false;state.opp=d.opp!==false;state.meta=d.meta||{opp:'',date:'',home:''};state.mid=d.mid||null;
   state.savedAt=typeof d.savedAt==='number'?d.savedAt:0;state.updated=typeof d.updated==='number'?d.updated:0;state.set=int(state.set,1,5)||1;state.mid=typeof state.mid==='string'?state.mid.slice(0,64):null;
   cleanRoster();
 }
@@ -783,7 +792,7 @@ function addOppAtk(){
   var e={t:Date.now(),set:state.set,p:0,f:'OA',o:'-'};e.ri=ralOf(state.set).length;e.si=opsOf(state.set).length;
   if(pt&&addScore(state.set,pt,1)){e.pt=pt;state.rally.push({set:state.set,w:pt,si:opsOf(state.set).length})}else pt=null;
   state.events.push(e);
-  ui.flash={t:'✓ Punto avversario su attacco'+(pt?' · punto a loro':'')+' · scegli le zone qui sotto',c:COL['-']};
+  ui.flash={t:'✓ Punto avversario su attacco'+(pt?' · punto a loro':'')+' · scegli ruolo e zone qui sotto',c:COL['-']};
   ui.player=null;ui.fund=null;ui.zp={e:e};ui.oe=false;ui.fl=false;persist();render();
 }
 function undo(){
@@ -913,9 +922,11 @@ function renderZone(){
   /* il riquadro resta aperto finché l'azione esiste: così le zone si correggono anche su azioni non recenti */
   if(!zp||!last||state.events.indexOf(zp.e)<0||(zp.e.f!=='OA'&&!state.adv)){ui.zp=null;var was=!el.hidden;el.hidden=true;el.innerHTML='';if(was&&window.innerWidth<=900){try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){window.scrollTo(0,0)}}return}
   var e=zp.e,z=e.z||{},serve=e.f==='B',rec=e.f==='R',h='';
-  h+='<div class="zph"><span><b>'+(e.f==='Z'?'Alzata':'Zone')+'</b> · '+(e.f==='OA'?'Avversario':e.p+' '+pname(e.p))+' · '+fd(e.f).n+'</span><button class="zskip" data-act="zskip">'+((e.f==='Z'&&e.tg!=null)||(e.f==='OA'&&(z.a||z.b))?'Fatto':'Salta')+'</button></div>';
+  h+='<div class="zph"><span><b>'+(e.f==='Z'?'Alzata':'Zone')+'</b> · '+(e.f==='OA'?'Avversario':e.p+' '+pname(e.p))+' · '+fd(e.f).n+'</span><button class="zskip" data-act="zskip">'+((e.f==='Z'&&e.tg!=null)||(e.f==='OA'&&(z.a||z.b||e.rl))?'Fatto':'Salta')+'</button></div>';
   if(e.f==='OA'){
-    h+='<div class="note">Punto avversario su attacco: tocca da che zona hanno attaccato (loro campo) e dove è caduta la palla (nostro campo).</div><div class="zct">';
+    h+='<div class="note">Chi ha attaccato? Solo il ruolo, senza nomi né numeri.</div><div class="chips orl" role="group" aria-label="Ruolo di chi ha attaccato">';
+    OROLE.forEach(function(o){h+='<button data-act="orl" data-v="'+o.k+'" aria-pressed="'+(e.rl===o.k)+'">'+o.n+'</button>'});
+    h+='</div><div class="note" style="margin-top:8px">Poi da che zona hanno attaccato (loro campo) e dove è caduta la palla (nostro campo).</div><div class="zct">';
     h+='<div class="zlab">LORO · DA DOVE ATTACCANO</div><div class="zg">';
     ZTH.forEach(function(r,i){if(i===1)h+='<div class="zal" title="linea dei 3 metri"></div>';r.forEach(function(n){h+=zbtn('th',n,z.b)})});
     h+='</div><div class="znet" title="rete"></div><div class="zg">';
@@ -955,7 +966,7 @@ function renderZone(){
 }
 function serr(e){return e.f==='B'&&e.o==='-'&&e.er?(e.er==='n'?'in rete':'fuori'):''}
 function aerr(e){return e.f==='A'&&e.o==='-'&&e.er?({m:'murato',n:'a rete',f:'fuori'})[e.er]||'':''}
-function zoneText(e){if(e.f==='OA')return e.z?[e.z.b?'da zona '+e.z.b:'',e.z.a?'caduta in zona '+e.z.a:''].filter(Boolean).join(' · '):'';if(e.f==='Z'&&e.tg!=null)return 'a '+e.tg+' '+pname(e.tg);if(serr(e))return serr(e);if(aerr(e))return (e.z&&e.z.a?'da zona '+e.z.a+' · ':'')+aerr(e);if(e.sp&&e.f==='A')return (e.z&&e.z.a?'da zona '+e.z.a+' · ':'')+'sporcato';if(!zhas(e))return '';if(e.f==='R')return 'zona '+e.z.a;if(e.f==='B')return 'zona '+e.z.b;return (e.z.a||'–')+'→'+(e.z.b||'–')}
+function zoneText(e){if(e.f==='OA')return [orole(e.rl)?orole(e.rl).n.toLowerCase():'',e.z&&e.z.b?'da zona '+e.z.b:'',e.z&&e.z.a?'caduta in zona '+e.z.a:''].filter(Boolean).join(' · ');if(e.f==='Z'&&e.tg!=null)return 'a '+e.tg+' '+pname(e.tg);if(serr(e))return serr(e);if(aerr(e))return (e.z&&e.z.a?'da zona '+e.z.a+' · ':'')+aerr(e);if(e.sp&&e.f==='A')return (e.z&&e.z.a?'da zona '+e.z.a+' · ':'')+'sporcato';if(!zhas(e))return '';if(e.f==='R')return 'zona '+e.z.a;if(e.f==='B')return 'zona '+e.z.b;return (e.z.a||'–')+'→'+(e.z.b||'–')}
 function renderFirst(){
   var el=$('firstBar');if(!state.adv){el.hidden=true;el.innerHTML='';return}
   var set=state.set,ex=state.first&&state.first[set],fs=firstOf(set),h;
@@ -1010,12 +1021,12 @@ function renderScout(){
   if(state.adv){
     h+='<button class="flt" data-act="faults" aria-pressed="'+ui.fl+'" aria-expanded="'+ui.fl+'">Falli</button>';
     if(fb)h+='<button class="flt unl" data-act="unlock">Sblocca tutti</button>';
-    h+='<button class="flt oatk" data-act="oatk">Punto avversario (attacco)</button>';
+    if(state.opp)h+='<button class="flt oatk" data-act="oatk">Punto avversario (attacco)</button>';
     h+='<button class="flt opp" data-act="opps" aria-pressed="'+!!ui.oe+'" aria-expanded="'+!!ui.oe+'">Errore avversario</button>';
     if(ui.fl){h+='<div class="fch">';FAULT.forEach(function(f){var ok=f.team||ui.player!=null;
       h+='<button class="flt" data-act="fault" data-k="'+f.k+'"'+(ok?'':' disabled')+'>'+(f.sh||f.n)+'</button>'});h+='</div>'}
     if(ui.oe){h+='<div class="fch two">';OPP.forEach(function(o){h+='<button class="flt opp" data-act="opp" data-k="'+o.k+'">'+o.n+'</button>'});h+='</div>'}
-  }
+  }else if(state.opp)h+='<button class="flt oatk" data-act="oatk">Punto avversario (attacco)</button>';
   $('fund').innerHTML=h;
   var ready=ui.player!=null&&ui.fund;var F=ui.fund?fd(ui.fund):null;
   h='';OUTS.forEach(function(o){
@@ -1122,7 +1133,7 @@ function evHtml(){
   if(imp)h+='<div class="evimp'+(imp.lock?' warn':'')+'">'+imp.txt+(imp.lock?'<br>Il set è già chiuso: questa modifica non si può salvare.':'')+'</div>';
   if(E.msg)h+='<div class="evimp warn">'+E.msg+'</div>';
   if(!teamF||!fixed)h+='<button class="btn solid" data-act="evsave" style="height:54px;font-size:18px"'+(imp&&imp.lock?' disabled':'')+'>Salva correzione</button>';
-  if((!fixed&&zok(e.f)&&e.f===E.f)||e.f==='OA')h+='<button class="btn" data-act="evzone">'+(e.f==='OA'&&!zhas(e)?'Aggiungi le zone':'Correggi le zone')+'</button>';
+  if((!fixed&&zok(e.f)&&e.f===E.f)||e.f==='OA')h+='<button class="btn" data-act="evzone">'+(e.f==='OA'?'Ruolo e zone':'Correggi le zone')+'</button>';
   var dl=e.pt?evImpact(e,null):null;
   h+='<button class="btn danger" data-act="evdel"'+(dl&&dl.lock?' disabled':'')+'>'+(E.arm?'Tocca ancora: elimina l’azione':'Elimina azione')+'</button>';
   if(dl)h+='<div class="note">'+(dl.lock?'Eliminare questa azione cambierebbe il punteggio di un set già chiuso.':'Eliminandola: '+dl.txt+'.')+'</div>';
@@ -1145,7 +1156,7 @@ function ptHtml(e,E){
     FAULT.forEach(function(f){h+='<button data-act="evk" data-v="'+f.k+'" aria-pressed="'+(E.kind==='flt'&&E.k===f.k)+'">'+f.n+'</button>'});h+='</div>'+
     (E.kind==='flt'&&!fd(E.k).team?'<div class="note">Scegli anche l’atleta qui sopra.</div>':'')+'</div>';
     h+='<div class="card"><h2>Oppure punto delle avversarie</h2><div class="chips" role="group" aria-label="Punto avversario"><button data-act="evoa" aria-pressed="'+(E.kind==='oa')+'">Attacco avversario</button></div>'+
-    (E.kind==='oa'?'<div class="note">Dopo il salvataggio scegli le zone.</div>':'')+'</div>'}
+    (E.kind==='oa'?'<div class="note">Dopo il salvataggio scegli ruolo e zone.</div>':'')+'</div>'}
   var ne=ptNew(e,E),imp=ne&&ne.f!=='OE'&&ne.f!=='OA'&&!FAULT.some(function(f){return f.k===ne.f})?evImpact(e,ne):null;
   if(imp)h+='<div class="evimp'+(imp.lock?' warn':'')+'">'+imp.txt+(imp.lock?'<br>Il set è già chiuso: questa scelta cambierebbe il punteggio.':'<br>Attenzione: con questo esito il punto andrebbe all’altra squadra.')+'</div>';
   if(E.msg)h+='<div class="evimp warn">'+E.msg+'</div>';
@@ -1193,7 +1204,7 @@ function evClick(a,b){
     var err=(a==='evsave'&&e2.f==='PT')?ptApply(E.i,E):evApply(E.i,ne);if(err){E.msg=err;E.arm=false;render();return true}
     ui.flash={t:a==='evdel'?'✓ Azione eliminata':'✓ Azione corretta',c:'var(--mute)'};
     ui.ev=E.back!=null?{mode:'list',set:E.back}:null;
-    if(a==='evsave'&&e2.f==='OA'&&!zhas(e2)){ui.ev=null;ui.tab='scout';ui.zp={e:e2};ui.flash={t:'✓ Punto avversario su attacco · scegli le zone qui sotto',c:COL['-']}}
+    if(a==='evsave'&&e2.f==='OA'&&!zhas(e2)){ui.ev=null;ui.tab='scout';ui.zp={e:e2};ui.flash={t:'✓ Punto avversario su attacco · scegli ruolo e zone qui sotto',c:COL['-']}}
     persist();render();return true}
   if(a==='evzone'){var e3=state.events[E.i];ui.ev=null;ui.tab='scout';ui.zp={e:e3};e3.ed=Date.now();render();return true}
   if(a==='evnone')return true;
@@ -1265,7 +1276,7 @@ function zoneMapSVG(list,serve,sel){
   for(i in oc)mx=Math.max(mx,oc[i]);var mxd=1;for(i in dc)mxd=Math.max(mxd,dc[i].n);
   var netY=top+hB+hF,oy=netY+10,H=serve?netY+10:oy+hF+hB+24;
   s='<svg class="zc" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mappa zone">';
-  s+='<text x="'+W/2+'" y="15" text-anchor="middle" style="fill:var(--mute);font:700 11px var(--f-body);letter-spacing:.08em">'+(serve?'LORO · DOVE ARRIVA LA BATTUTA':'LORO · DOVE CADE')+'</text>';
+  s+='<text x="'+W/2+'" y="15" text-anchor="middle" style="fill:var(--mute);font:700 11px var(--f-body);letter-spacing:.08em">'+(serve?'CAMPO AVVERSARIO · DOVE ARRIVA':'CAMPO AVVERSARIO · DOVE CADE')+'</text>';
   for(r=0;r<2;r++)for(c=0;c<3;c++){
     var z=ZTH[r][c],d=dc[z],n=d?d.n:0,x=c*CWm,y=r?top+hB:top,h=r?hF:hB;
     s+='<g'+(n?' class="dn" data-n="'+n+'"':'')+'><rect x="'+(x+2)+'" y="'+(y+2)+'" width="'+(CWm-4)+'" height="'+(h-4)+'" rx="8" style="fill:var(--accent);fill-opacity:'+(n?(.1+.4*n/mxd).toFixed(2):.05)+';stroke:var(--line)"/>';
@@ -1290,7 +1301,7 @@ function zoneMapSVG(list,serve,sel){
 }
 function xyMapSVG(list,serve){
   var W=300,top=24,S=300,H=top+S+12,r,c,s='<svg class="zc" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Punti esatti in cui è caduta la palla">';
-  s+='<text x="'+W/2+'" y="15" text-anchor="middle" style="fill:var(--mute);font:700 11px var(--f-body);letter-spacing:.08em">LORO · PUNTI ESATTI</text>';
+  s+='<text x="'+W/2+'" y="15" text-anchor="middle" style="fill:var(--mute);font:700 11px var(--f-body);letter-spacing:.08em">'+(serve?'NOSTRE BATTUTE':'NOSTRI ATTACCHI')+' · PUNTI ESATTI</text>';
   s+='<rect x="1" y="'+top+'" width="'+(W-2)+'" height="'+S+'" rx="8" style="fill:var(--accent);fill-opacity:.07;stroke:var(--line);stroke-width:2"/>';
   s+='<line x1="1" x2="'+(W-1)+'" y1="'+(top+S*2/3)+'" y2="'+(top+S*2/3)+'" style="stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5;opacity:.7"/>';
   for(c=1;c<3;c++)s+='<line x1="'+(c*W/3)+'" x2="'+(c*W/3)+'" y1="'+top+'" y2="'+(top+S)+'" style="stroke:var(--line);stroke-width:1"/>';
@@ -1458,6 +1469,7 @@ function renderSettings(){
   $('roles').innerHTML=h;
   var ab=$('autoBtn');ab.setAttribute('aria-pressed',state.auto);ab.textContent=state.auto?'Attivi':'Spenti';
   var av=$('advBtn');av.setAttribute('aria-pressed',state.adv);av.textContent=state.adv?'Attiva':'Spenta';
+  var ob=$('oppBtn');ob.setAttribute('aria-pressed',state.opp);ob.textContent=state.opp?'Attivo':'Spento';
   $('rotCard').hidden=!state.adv;var rb=$('rotBtn');rb.setAttribute('aria-pressed',state.rot);rb.textContent=state.rot?'Attiva':'Spenta';
   $('matchMeta').hidden=!state.adv;
   if(state.adv){var mt=state.meta||{};$('mOpp').value=mt.opp||'';$('mDate').value=mt.date||'';
@@ -1794,7 +1806,7 @@ function saveMatch(nm,dt){
   persist();state.savedAt=state.updated;lsSave();if(HOOK.persist)HOOK.persist();
   return ok;
 }
-function newMatchState(){state={events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0};
+function newMatchState(){state={events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,opp:state.opp,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0};
   ui.player=null;ui.fund=null;ui.flash='';ui.lu=null;ui.sub=null;ui.luAsked={};ui.zp=null}
 function svHtml(){
   var S=ui.sv,mt=state.meta||{},nw=S.mode==='new';
@@ -2047,6 +2059,7 @@ function toData(all){
   D.R=cnt('R');D.A=cnt('A');D.B=cnt('B');D.D=cnt('D');
   D.give=list.filter(function(e){return e.pt==='them'}).length;
   D.gift=list.filter(function(e){return e.f==='OE'}).length;
+  D.oa=faultCnt(list);
   D.rot=(state.adv&&state.rot)?rotStats(all?'all':set).rows:[];
   D.sb=state.adv?setBlocks(list):[];
   var per={};list.forEach(function(e){if(!e.p||isFault(e))return;var q=per[e.p]||(per[e.p]={n:e.p,A:{'+':0,'-':0,tot:0},R:{'+':0,'-':0,tot:0,ace:0},B:{'-':0,'+':0,tot:0}});
@@ -2076,6 +2089,19 @@ function toTips(D){
   T.sort(function(a,b){return b.w-a.w});
   return T.slice(0,3);
 }
+/* consigli sugli avversari dai punti che hanno fatto in attacco (ruolo e zone, mai nomi o numeri) */
+function oppTips(D){
+  var R=D.oa,T=[],n=R.oa;if(!n)return T;
+  function add(w,t){T.push({lv:'info',w:w,t:t})}
+  function top(m){var k=null;for(var z in m)if(k==null||m[z]>m[k])k=z;return k==null?null:{z:+k,n:m[k]}}
+  var seen={};
+  OROLE.forEach(function(o){var q=R.oaR[o.k];if(!q||q.n<2)return;var l=top(q.A),f=top(q.B),v=o.pl?' hanno fatto ':' ha fatto ';
+    if(q.n>=3&&l&&l.n>=2&&l.n/q.n>=.5){seen[l.z]=1;add(60+q.n,'<b>'+o.a+'</b>'+v+'<b>'+q.n+' punti</b> in attacco, <b>'+l.n+' in zona '+l.z+'</b>'+(f&&f.n/q.n>=.6?' (da zona '+f.z+')':'')+': coprite la zona '+l.z+'.')}
+    else if(n>=4&&q.n/n>=.5)add(50+q.n,'<b>'+o.a+'</b>'+v+'<b>'+q.n+' dei '+n+' punti</b> loro in attacco: muro e difesa pronti lì'+(f&&f.n/q.n>=.6?' (attacca da zona '+f.z+')':'')+'.')});
+  var fz=top(R.oaB),lz=top(R.oaA);
+  if(n>=4&&fz&&fz.n>=3&&fz.n/n>=.5)add(45,'Fanno punto soprattutto attaccando da <b>zona '+fz.z+'</b> ('+fz.n+' su '+n+'): muro pronto lì.');
+  if(n>=4&&lz&&lz.n>=3&&lz.n/n>=.4&&!seen[lz.z])add(40,'La palla cade spesso nella nostra <b>zona '+lz.z+'</b> ('+lz.n+' punti su '+n+'): sistemate la difesa.');
+  T.sort(function(a,b){return b.w-a.w});return T.slice(0,3)}
 function toHtml(){
   var all=!!ui.toAll,D=toData(all),h='<div class="sin to"><div class="srow"><h1>Time-out · '+(all?'partita':'set '+D.set)+'</h1><button class="btn solid" data-act="toclose">Chiudi</button></div>';
   h+='<div class="chips"><button data-act="toall" data-v="0" aria-pressed="'+!all+'">Questo set</button><button data-act="toall" data-v="1" aria-pressed="'+all+'">Tutta la partita</button></div>';
@@ -2085,6 +2111,9 @@ function toHtml(){
   h+='</div>';
   var tips=toTips(D);
   h+='<div class="card"><div><b>Cosa dire alla squadra</b></div><div class="ins">'+(tips.length?tips.map(function(t){return '<div class="'+t.lv+'">'+t.t+'</div>'}).join(''):'<div class="good">Nessun problema evidente: continuate così.</div>')+'</div></div>';
+  if(state.opp&&D.oa.oa){var ot=oppTips(D),R0=D.oa;
+    h+='<div class="card" id="toOpp"><div><b>Cosa sapere sugli avversari</b></div><div class="ins">'+(ot.length?ot.map(function(t){return '<div class="'+t.lv+'">'+t.t+'</div>'}).join(''):'<div class="info">Ancora pochi punti segnati per dare un consiglio.</div>')+'</div>'+
+      '<div class="note">Punti loro su attacco: <b>'+R0.oa+'</b>'+OROLE.filter(function(o){return R0.oaR[o.k]}).map(function(o){return ' · '+o.n+' <b>'+R0.oaR[o.k].n+'</b>'}).join('')+(R0.oaR['?']?' · ruolo non indicato <b>'+R0.oaR['?'].n+'</b>':'')+'</div></div>'}
   function tile(v,l,c){return '<div class="tile'+(c?' '+c:'')+'"><b>'+v+'</b><span>'+l+'</span></div>'}
   function rt(k,lo,hi){if(!k.n)return tile('–',lo);var v=k.w/k.n;return tile(pct(v),lo+' ('+k.w+'/'+k.n+')',v<hi[0]?'bad':v>=hi[1]?'good':'')}
   h+='<div class="card"><div class="tiles">'+rt(D.so,'Side-out',[.45,.6])+rt(D.bp,'Break point',[.3,.5]);
@@ -2337,18 +2366,25 @@ function subRow(o){var a=pl(o.o),b=pl(o.i);return {set:o.set,sc:o.sc||'–',out:
 function oaTxt(R,sep,b0,b1){if(!R.oa)return '';var z=[1,2,3,4,5,6],t='Totale: '+b0+R.oa+b1,
   fa=z.filter(function(k){return R.oaB[k]}).map(function(k){return 'zona '+k+': '+b0+R.oaB[k]+b1}),
   fb=z.filter(function(k){return R.oaA[k]}).map(function(k){return 'zona '+k+': '+b0+R.oaA[k]+b1});
+  var fr=OROLE.filter(function(o){return R.oaR[o.k]}).map(function(o){return o.n+': '+b0+R.oaR[o.k].n+b1});if(fr.length&&R.oaR['?'])fr.push('non indicato: '+b0+R.oaR['?'].n+b1);
+  if(fr.length)t+=sep+'Per ruolo: '+fr.join(', ');
   if(fa.length)t+=sep+'Da dove attaccano: '+fa.join(', ');if(fb.length)t+=sep+'Dove cade da noi: '+fb.join(', ');return t}
+function oaZ(m){return [1,2,3,4,5,6].filter(function(k){return m[k]}).sort(function(a,b){return m[b]-m[a]||a-b}).map(function(k){return 'zona '+k+(m[k]>1?' ×'+m[k]:'')}).join(', ')||'–'}
+function oaTable(R){var rows=OROLE.filter(function(o){return R.oaR[o.k]});if(!rows.length)return '';
+  var h='<div class="tw" style="margin-top:6px"><table><thead><tr><th>Ruolo</th><th>Punti</th><th>Da dove attacca</th><th>Dove cade da noi</th></tr></thead><tbody>';
+  rows.forEach(function(o){var q=R.oaR[o.k];h+='<tr><td><b>'+o.n+'</b></td><td class="num">'+q.n+'</td><td>'+oaZ(q.B)+'</td><td>'+oaZ(q.A)+'</td></tr>'});
+  return h+'</tbody></table></div>'}
 function faultCnt(list){
-  var r={per:{},f4:0,ff:0,tot:0,opp:{B:0,A:0,F:0,X:0},ot:0,oa:0,oaA:{},oaB:{}};
-  list.forEach(function(e){if(e.f==='OA'){r.oa++;if(e.z&&e.z.a)r.oaA[e.z.a]=(r.oaA[e.z.a]||0)+1;if(e.z&&e.z.b)r.oaB[e.z.b]=(r.oaB[e.z.b]||0)+1;return}if(e.f==='OE'){r.ot++;r.opp[e.x]=(r.opp[e.x]||0)+1;return}if(!isFault(e))return;r.tot++;if(e.f==='F4')r.f4++;else if(e.f==='FF')r.ff++;else{var c=r.per[e.p]||(r.per[e.p]={DB:0,TR:0});c[e.f]++}});
+  var r={per:{},f4:0,ff:0,tot:0,opp:{B:0,A:0,F:0,X:0},ot:0,oa:0,oaA:{},oaB:{},oaR:{}};
+  list.forEach(function(e){if(e.f==='OA'){r.oa++;var rk=orole(e.rl)?e.rl:'?',q=r.oaR[rk]||(r.oaR[rk]={n:0,A:{},B:{}});q.n++;if(e.z&&e.z.a){r.oaA[e.z.a]=(r.oaA[e.z.a]||0)+1;q.A[e.z.a]=(q.A[e.z.a]||0)+1}if(e.z&&e.z.b){r.oaB[e.z.b]=(r.oaB[e.z.b]||0)+1;q.B[e.z.b]=(q.B[e.z.b]||0)+1}return}if(e.f==='OE'){r.ot++;r.opp[e.x]=(r.opp[e.x]||0)+1;return}if(!isFault(e))return;r.tot++;if(e.f==='F4')r.f4++;else if(e.f==='FF')r.ff++;else{var c=r.per[e.p]||(r.per[e.p]={DB:0,TR:0});c[e.f]++}});
   return r;
 }
 function renderFaults(){
   var el=$('fltStat'),R=faultCnt(filtered());
   if(!R.tot&&!R.ot&&!R.oa){el.hidden=true;el.innerHTML='';return}
-  var oh=oaTxt(R,' · ','<b>','</b>');oh=oh?'<h3>Punti avversari su attacco</h3><div class="zsum">'+oh+'</div>':'';
+  var oh=oaTxt(R,' · ','<b>','</b>');oh=oh?'<h3>Punti avversari su attacco</h3><div class="zsum">'+oh+'</div>'+oaTable(R):'';
   oh+=R.ot?'<h3>Errori avversari (punti regalati)</h3><div class="zsum">'+OPP.map(function(o){return o.n+': <b>'+(R.opp[o.k]||0)+'</b>'}).join(' · ')+' · Totale: <b>'+R.ot+'</b></div>':'';
-  if(!R.tot){el.innerHTML='<h2>'+(R.oa?'Avversarie':'Falli')+'</h2>'+oh;el.hidden=false;return}
+  if(!R.tot){el.innerHTML='<h2>'+(R.oa?'Avversari':'Falli')+'</h2>'+oh;el.hidden=false;return}
   var h='<h2>Falli</h2><div class="tw"><table><thead><tr><th>Atleta</th><th>Doppia</th><th>Trattenuta</th><th>Tot</th></tr></thead><tbody>',d=0,t=0;
   roster().forEach(function(p){var c=R.per[p.n];if(!c)return;d+=c.DB;t+=c.TR;
     h+='<tr><td><b>'+p.n+'</b> '+p.s+'</td><td class="'+(c.DB?'':'zero')+'">'+c.DB+'</td><td class="'+(c.TR?'':'zero')+'">'+c.TR+'</td><td class="num">'+(c.DB+c.TR)+'</td></tr>'});
@@ -2440,6 +2476,9 @@ document.addEventListener('click',function(ev){
     if(zt.tg===tn){delete zt.tg;if(ui.player===tn){ui.player=null;ui.fund=null}}
     else{zt.tg=tn;ui.player=tn;ui.fund=allowed(tn,'A')?'A':null;ui.flash={t:'✓ Alzata di '+zt.p+' '+pname(zt.p)+' a '+tn+' '+pname(tn)+' · ora l’esito dell’attacco',c:ocol(zt)}}
     persist();render();return}
+  if(a==='orl'){var oe=ui.zp&&ui.zp.e;if(!oe||oe.f!=='OA')return;var ov=b.getAttribute('data-v');
+    if(oe.rl===ov)delete oe.rl;else{oe.rl=ov;oe.z=oe.z||{a:null,b:null};if(!oe.z.b&&orole(ov).z)oe.z.b=orole(ov).z} /* zona di partenza proposta dal ruolo: si può cambiare */
+    persist();render();return}
   if(a==='zskip'){var ze=ui.zp&&ui.zp.e;if(ze&&ze.z&&!ze.z.a&&!ze.z.b)delete ze.z;ui.zp=null;persist();render();return}
   if(a==='serr'){var se0=ui.zp&&ui.zp.e;if(!se0)return;se0.er=b.getAttribute('data-v');ui.flash={t:'✓ Battuta sbagliata '+(se0.er==='n'?'in rete':'fuori')+' · '+se0.p+' '+pname(se0.p),c:ocol(se0)};ui.zp=null;persist();render();return}
   if(a==='aerr'){var ae0=ui.zp&&ui.zp.e;if(!ae0)return;ae0.er=ae0.er===b.getAttribute('data-v')?null:b.getAttribute('data-v');if(!ae0.er)delete ae0.er;
@@ -2480,6 +2519,7 @@ document.addEventListener('click',function(ev){
   if(a==='ffund'){ui.fFund=b.getAttribute('data-k');ui.zo=null;render();return}
   if(a==='mhome'){var hv=b.getAttribute('data-v');state.meta=state.meta||{};state.meta.home=state.meta.home===hv?'':hv;persist();render();return}
   if(a==='rot'){state.rot=!state.rot;persist();render();return}
+  if(a==='oppsw'){state.opp=!state.opp;if(ui.zp&&ui.zp.e.f==='OA')ui.zp=null;persist();render();return}
   if(a==='sfund'){ui.sFund=b.getAttribute('data-k');render();return}
   if(a==='spl'){var sn=+b.getAttribute('data-n');ui.sPl=ui.sPl===sn?null:sn;render();return}
   if(a==='aropen'){var oid=b.getAttribute('data-id'),oi=-1;arch.forEach(function(m,i){if(m.id===oid)oi=i});if(oi<0)return;
@@ -2821,8 +2861,8 @@ function clSave(){lsWrite(LSC,JSON.stringify(CLS))}
 function cloudOn(){return !!(SB_URL&&SB_KEY)}
 function escH(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 var ROLEL={owner:'Proprietario',editor:'Fa lo scout',viewer:'Solo visione'};
-function stBody(){return {savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()}}
-function freshState(){return {events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0}}
+function stBody(){return {savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,opp:state.opp,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()}}
+function freshState(){return {events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,opp:state.opp,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0}}
 function canWrite(){return CL.team&&(CL.role==='owner'||CL.role==='editor')}
 /* ---- un solo scout per partita: chi sta scrivendo la partita in corso; gli altri la seguono in diretta ---- */
 var LOCKMS=120000;

@@ -9,8 +9,8 @@ function clSave(){lsWrite(LSC,JSON.stringify(CLS))}
 function cloudOn(){return !!(SB_URL&&SB_KEY)}
 function escH(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 var ROLEL={owner:'Proprietario',editor:'Fa lo scout',viewer:'Solo visione'};
-function stBody(){return {savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()}}
-function freshState(){return {events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0}}
+function stBody(){return {savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,opp:state.opp,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()}}
+function freshState(){return {events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,opp:state.opp,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0}}
 function canWrite(){return CL.team&&(CL.role==='owner'||CL.role==='editor')}
 /* ---- un solo scout per partita: chi sta scrivendo la partita in corso; gli altri la seguono in diretta ---- */
 var LOCKMS=120000;
