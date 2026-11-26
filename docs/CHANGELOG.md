@@ -1,6 +1,6 @@
 # Changelog
 
-## Non pubblicato
+## Versione 32 · 26 novembre 2026
 - Nuovo tasto “Punto avversario: ace”: punto a loro e punto esatto del nostro campo in cui è caduta la battuta (tocco, oppure tieni premuto e trascina). Anche un punto “a loro” messo a mano si può completare come ace avversario.
 - Punto avversario su attacco: anche qui il punto di caduta nel nostro campo si tocca con precisione (la zona si ricava dal punto). Il riquadro è più compatto.
 - Statistiche: “Punti avversari su battuta (ace)” per zona e mappa “Nostro campo · dove fanno punto” (attacchi e ace). Time-out: consiglio sugli ace subiti per zona (conta anche quelli segnati sulla ricezione).
