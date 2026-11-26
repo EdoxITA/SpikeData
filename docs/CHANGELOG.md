@@ -1,5 +1,9 @@
 # Changelog
 
+## Non pubblicato
+- Punto esatto per attacco e battuta (modalità avanzata): al posto delle sei zone del campo avversario si tocca il punto preciso in cui cade la palla; tenendo premuto e trascinando si aggiusta, al rilascio si conferma. La zona si ricava dal punto, quindi le statistiche per zona non cambiano. In Statistiche → Zone c’è la mappa “Punti esatti”; nell’Excel due colonne nuove nel foglio Azioni.
+- “Correggi le zone” ora funziona anche sulle azioni non recenti (prima si apriva solo sull’ultima).
+
 ## Versione 30 · 2 novembre 2026
 - Nuovo tasto “Punto avversario (attacco)” (modalità avanzata, accanto a “Errore avversario”): punto a loro e scelta delle zone (da dove attaccano e dove cade la palla nel nostro campo). Anche un punto “a loro” messo a mano si può completare come attacco avversario. In Statistiche, PDF ed Excel: totale e conteggio per zona.
 

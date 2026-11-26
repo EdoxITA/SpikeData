@@ -282,6 +282,17 @@ tfoot td{font-weight:600;border-top:2px solid var(--line)}
 .zc.lbl{font-family:var(--f-body);font-size:15px;font-weight:700}
 .zc.th{background:var(--accent-soft)}
 .zc[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.zct.big{width:min(100%,320px)}
+.pcourt{position:relative;aspect-ratio:1 / 1;background:var(--court);border:3px solid var(--court-line);border-bottom-color:transparent;border-radius:10px 10px 2px 2px;touch-action:none;cursor:crosshair;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.pcourt i{position:absolute;pointer-events:none;font-style:normal}
+.pcourt .pl3{left:0;right:0;top:66.667%;border-top:3px solid var(--court-line);opacity:.95}
+.pcourt .pv{top:0;bottom:0;border-left:1px dashed var(--court-line);opacity:.5}
+.pcourt .pzn{font:700 14px var(--f-disp);color:var(--court-line);opacity:.8;transform:translate(-50%,-50%)}
+.pcourt .pzo{background:rgba(255,255,255,.3)}
+.pcourt .pm{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pcourt .phx,.pcourt .phy{background:#fff;opacity:0}
+.pcourt .phx{left:0;right:0;height:1px}.pcourt .phy{top:0;bottom:0;width:1px}
+.pcourt.drag .phx,.pcourt.drag .phy{opacity:.95}
 .zal{grid-column:1 / -1;height:0;border-top:2px dashed var(--mute);opacity:.6;margin:1px 0}
 .znet{height:6px;border-radius:3px;background:var(--ink);margin:6px 0;position:relative}
 .zmap{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px}
@@ -679,6 +690,7 @@ function cleanEv(e){
   ['ri','si'].forEach(function(k){var v=int(e[k],0,999);if(v!=null)r[k]=v});
   if(e.pt==='us'||e.pt==='them')r.pt=e.pt;if(e.ace)r.ace=1;if(e.sp)r.sp=1;
   if(e.z&&typeof e.z==='object'){var za=int(e.z.a,1,6),zb=int(e.z.b,1,6);if(za!=null||zb!=null)r.z={a:za,b:zb}}
+  if((e.f==='A'||e.f==='B')&&e.xy&&typeof e.xy==='object'){var px=+e.xy.x,py=+e.xy.y;if(px>=0&&px<=1&&py>=0&&py<=1)r.xy={x:Math.round(px*1000)/1000,y:Math.round(py*1000)/1000}}
   if(e.er==='n'||e.er==='f'||e.er==='m')r.er=e.er;
   if(e.tg!=null){var tg=cleanN(e.tg);if(tg!=null)r.tg=tg}
   if(e.f==='OE')r.x=({B:1,A:1,F:1,X:1})[e.x]?e.x:'X';
@@ -849,6 +861,29 @@ function renderHeader(){
 /* ---- zone (modalità avanzata) ---- */
 var ZUS=[[4,3,2],[5,6,1]];   /* nostro campo, rete in alto: davanti 3 m, dietro 6 m */
 var ZTH=[[1,6,5],[2,3,4]];   /* loro campo visto da noi, rete in basso */
+/* punto esatto di caduta nel campo avversario: xy.x da 0 a 1 da sinistra a destra (visto da noi), xy.y da 0 a 1 dalla rete al loro fondo campo.
+   La zona di arrivo (z.b) si ricava dal punto, così le statistiche per zona restano le stesse. */
+function xyHas(e){return !!(e&&e.xy&&typeof e.xy.x==='number'&&typeof e.xy.y==='number')}
+function xyZone(x,y){var c=Math.max(0,Math.min(2,Math.floor(x*3)));return ZTH[y<1/3?1:0][c]}
+function xyCourt(e){
+  var z=e.z||{},r,c,h='<div class="pcourt" role="application" aria-label="Campo avversario: tocca il punto esatto in cui cade la palla">';
+  if(z.b&&!xyHas(e))for(r=0;r<2;r++)for(c=0;c<3;c++)if(ZTH[r][c]===z.b)h+='<i class="pzo" style="left:'+(c*33.333)+'%;width:33.334%;top:'+(r?66.667:0)+'%;height:'+(r?33.333:66.667)+'%"></i>';
+  h+='<i class="pl3"></i><i class="pv" style="left:33.333%"></i><i class="pv" style="left:66.667%"></i>';
+  for(r=0;r<2;r++)for(c=0;c<3;c++)h+='<i class="pzn" style="left:'+((c+.5)*33.333)+'%;top:'+(r?83.3:33.3)+'%">'+ZTH[r][c]+'</i>';
+  h+='<i class="phx"></i><i class="phy"></i><i class="pm"'+(xyHas(e)?' style="left:'+(e.xy.x*100)+'%;top:'+((1-e.xy.y)*100)+'%"':' hidden')+'></i>';
+  return h+'</div>'}
+var xyDrag=null;
+function xyAt(el,ev){var r=el.getBoundingClientRect(),w=el.clientWidth||1,hh=el.clientHeight||1,
+  x=(ev.clientX-r.left-el.clientLeft)/w,y=(r.top+el.clientTop+hh-ev.clientY)/hh;
+  return {x:Math.max(0,Math.min(1,x)),y:Math.max(0,Math.min(1,y))}}
+function xyShow(el,p){var q=function(c){return el.querySelector(c)},m=q('.pm'),a=q('.phx'),b=q('.phy');if(!m)return;
+  m.hidden=false;m.style.left=b.style.left=(p.x*100)+'%';m.style.top=a.style.top=((1-p.y)*100)+'%';el.classList.add('drag')}
+function xySet(p){
+  var e=ui.zp&&ui.zp.e;if(!e||(e.f!=='A'&&e.f!=='B'))return;e.z=e.z||{a:null,b:null};
+  e.xy={x:Math.round(p.x*1000)/1000,y:Math.round(p.y*1000)/1000};e.z.b=xyZone(e.xy.x,e.xy.y);
+  zoneDone(e);persist();render()}
+function zoneDone(e){
+  if((e.f==='B'&&e.z.b)||(e.f!=='B'&&e.z.a&&e.z.b)||(e.f==='R'&&e.z.a)){ui.flash={t:(e.f==='R'?'✓ Ricezione in zona '+e.z.a:e.f==='B'?'✓ Battuta in zona '+e.z.b:'✓ Zone '+e.z.a+' → '+e.z.b)+(xyHas(e)?' (punto esatto)':'')+' · '+e.p+' '+pname(e.p)+' · '+fd(e.f).n,c:ocol(e)};ui.zp=null}}
 function zhas(e){return e.z&&(e.f==='B'?!!e.z.b:(e.z.a||e.z.b))}
 var SVL={5:'Sinistra',6:'Centro',1:'Destra'};
 function zbtn(side,z,cur,lb){return '<button class="zc'+(side==='th'?' th':'')+((z===5||z===6||z===1)?' bk':'')+(lb?' lbl':'')+'" data-act="zone" data-s="'+side+'" data-z="'+z+'" aria-pressed="'+(cur===z)+'" aria-label="'+(lb?'Battuta da '+lb.toLowerCase():'Zona '+z+(side==='th'?' loro':' nostra'))+'">'+(lb||z)+'</button>'}
@@ -875,7 +910,8 @@ function tgList(C,sel){
 }
 function renderZone(){
   var el=$('zonePanel'),zp=ui.zp,last=state.events[state.events.length-1];
-  if(!zp||!last||(zp.e.f==='OA'?state.events.indexOf(zp.e)<0:(!state.adv||last!==zp.e))){ui.zp=null;var was=!el.hidden;el.hidden=true;el.innerHTML='';if(was&&window.innerWidth<=900){try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){window.scrollTo(0,0)}}return}
+  /* il riquadro resta aperto finché l'azione esiste: così le zone si correggono anche su azioni non recenti */
+  if(!zp||!last||state.events.indexOf(zp.e)<0||(zp.e.f!=='OA'&&!state.adv)){ui.zp=null;var was=!el.hidden;el.hidden=true;el.innerHTML='';if(was&&window.innerWidth<=900){try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){window.scrollTo(0,0)}}return}
   var e=zp.e,z=e.z||{},serve=e.f==='B',rec=e.f==='R',h='';
   h+='<div class="zph"><span><b>'+(e.f==='Z'?'Alzata':'Zone')+'</b> · '+(e.f==='OA'?'Avversario':e.p+' '+pname(e.p))+' · '+fd(e.f).n+'</span><button class="zskip" data-act="zskip">'+((e.f==='Z'&&e.tg!=null)||(e.f==='OA'&&(z.a||z.b))?'Fatto':'Salta')+'</button></div>';
   if(e.f==='OA'){
@@ -906,14 +942,14 @@ function renderZone(){
     ZUS.forEach(function(r,i){if(i===1)h+='<div class="zal" title="linea dei 3 metri"></div>';r.forEach(function(n){h+=zbtn('us',n,z.a)})});
     h+='</div><div class="zlab">NOI</div></div>';
   }else{
-  h+='<div class="note">'+(serve?'Tocca la zona in cui arriva la battuta.':'Tocca da dove attacchi (4-3-2 prima linea, 6 pipe, 1 o 5 seconda linea) e dove cade la palla.')+' Zone di arrivo numerate dalla loro parte.</div><div class="zct">';
-  h+='<div class="zlab">LORO</div><div class="zg">';
-  ZTH.forEach(function(r,i){if(i===1)h+='<div class="zal" title="linea dei 3 metri"></div>';r.forEach(function(n){h+=zbtn('th',n,z.b)})});
-  h+='</div><div class="znet" title="rete"></div>';
+  h+='<div class="note">'+(serve?'Tocca il punto esatto in cui arriva la battuta.':'Tocca il punto esatto in cui cade la palla e da dove attacchi (4-3-2 prima linea, 6 pipe, 1 o 5 seconda linea).')+' Per essere più preciso tieni premuto, trascina e rilascia.</div><div class="zct big">';
+  h+='<div class="zlab">LORO · PUNTO ESATTO</div>'+xyCourt(e);
+  h+='<div class="znet" title="rete"></div>';
   if(serve){}
   else{h+='<div class="zg">';ZUS.forEach(function(r,i){if(i===1)h+='<div class="zal" title="linea dei 3 metri"></div>';r.forEach(function(n){h+=zbtn('us',n,z.a)})});h+='</div><div class="zlab">NOI</div>'}
   h+='</div>';
   }
+  if(xyDrag&&xyDrag.el.isConnected&&!el.hidden)return; /* durante il trascinamento non ridisegnare il campo sotto il dito */
   var wasH=el.hidden;el.innerHTML=h;el.hidden=false;
   if(wasH){try{el.scrollIntoView({block:'end',behavior:'smooth'})}catch(x){}}
 }
@@ -1044,7 +1080,7 @@ function evApply(i,ne){
   evSnap();
   if(!evRePoint(i,e,w)){ui.evUndo.pop();return 'Non riesco a collegare questa azione al punteggio (il punteggio è stato cambiato a mano). Correggi il punteggio con i tasti + e −.'}
   if(!ne){state.events.splice(i,1);return ''}
-  if(ne.f!==e.f){delete e.z;delete e.tg;if(state.adv&&ne.f==='A'){var az=atkZone(ne.p);if(az)e.z={a:az,b:null}}}
+  if(ne.f!==e.f){delete e.z;delete e.xy;delete e.tg;if(state.adv&&ne.f==='A'){var az=atkZone(ne.p);if(az)e.z={a:az,b:null}}}
   if(ne.o!=='-')delete e.er;
   e.p=ne.p;e.f=ne.f;e.o=ne.o;if(ne.ace)e.ace=1;else delete e.ace;if(ne.sp)e.sp=1;else delete e.sp;e.ed=Date.now();
   return '';
@@ -1252,6 +1288,17 @@ function zoneMapSVG(list,serve,sel){
     s+='<text x="'+W/2+'" y="'+(H-8)+'" text-anchor="middle" style="fill:var(--mute);font:700 11px var(--f-body);letter-spacing:.08em">NOI · DA DOVE PARTE</text>'}
   return s+'</svg>';
 }
+function xyMapSVG(list,serve){
+  var W=300,top=24,S=300,H=top+S+12,r,c,s='<svg class="zc" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Punti esatti in cui è caduta la palla">';
+  s+='<text x="'+W/2+'" y="15" text-anchor="middle" style="fill:var(--mute);font:700 11px var(--f-body);letter-spacing:.08em">LORO · PUNTI ESATTI</text>';
+  s+='<rect x="1" y="'+top+'" width="'+(W-2)+'" height="'+S+'" rx="8" style="fill:var(--accent);fill-opacity:.07;stroke:var(--line);stroke-width:2"/>';
+  s+='<line x1="1" x2="'+(W-1)+'" y1="'+(top+S*2/3)+'" y2="'+(top+S*2/3)+'" style="stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5;opacity:.7"/>';
+  for(c=1;c<3;c++)s+='<line x1="'+(c*W/3)+'" x2="'+(c*W/3)+'" y1="'+top+'" y2="'+(top+S)+'" style="stroke:var(--line);stroke-width:1"/>';
+  for(r=0;r<2;r++)for(c=0;c<3;c++)s+='<text x="'+(c*W/3+10)+'" y="'+(top+(r?S*2/3:0)+18)+'" style="fill:var(--mute);font:600 11px var(--f-body)">'+ZTH[r][c]+'</text>';
+  list.forEach(function(e){var cx=Math.max(7,Math.min(W-7,e.xy.x*W)),cy=Math.max(top+7,Math.min(top+S-7,top+(1-e.xy.y)*S));
+    s+='<circle class="xyd" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="6.5" style="fill:'+(e.o==='+'?'var(--o-hash)':e.o==='-'?'var(--o-err)':'#e0a800')+';fill-opacity:.9;stroke:var(--surface);stroke-width:1.5"/>'});
+  s+='<rect x="0" y="'+(top+S)+'" width="'+W+'" height="6" rx="3" style="fill:var(--ink)"/>';
+  return s+'</svg>'}
 function zok(fk){return state.adv&&(fk==='B'||fk==='A'||fk==='R')}
 function recvMapSVG(list){
   var CW=100,W=CW*3,top=22,rh=[48,96],H=top+144+20,m={},mx=1,i,r,c,lab='',s='<svg class="zc" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mappa ricezione">';
@@ -1339,6 +1386,8 @@ function renderZoneMap(list){
     h+=zoneMapSVG(use,serve,sel);
     h+='<div class="zleg"><span style="color:var(--o-hash)">■ '+(serve?'ace':'punto')+'</span><span style="color:#b98700">■ '+(serve?'di là, senza ace':'attacco normale')+'</span><span style="color:var(--o-err)">■ errore</span></div>';
     h+='<div class="zsum" style="text-align:center">'+(sel==null?(serve?'Battute':'Tutte le zone'):'Da <b>zona '+sel+'</b>')+': <b>'+allS.length+'</b> · <b style="color:var(--o-hash)">'+T.p+'</b> '+(serve?'ace':'punti')+(allS.length?' ('+Math.round(T.p/allS.length*100)+'%)':'')+', <b style="color:#b98700">'+T.d+'</b> normali, <b style="color:var(--o-err)">'+T.e+'</b> errori'+(allS.length?' ('+Math.round(T.e/allS.length*100)+'%)':'')+'</div>'+ebt;
+    var pts=sub.filter(xyHas);
+    if(pts.length)h+='<div class="xymap" style="margin-top:14px">'+xyMapSVG(pts,serve)+'<div class="note" style="text-align:center;margin-top:4px"><b>'+pts.length+'</b> di '+sub.length+' '+(serve?'battute':'attacchi')+' con il punto esatto'+(sel!=null?' (da zona '+sel+')':'')+'. Ogni pallino è una palla: verde '+(serve?'ace':'punto')+', giallo senza punto.</div></div>';
     h+='<div class="note" style="text-align:center;margin-top:4px">'+use.length+' di '+all.length+' azioni con zona. Sulla mappa il numero è quante volte la palla è arrivata lì e la barra mostra come sono finite; gli errori in rete o fuori non hanno zona di arrivo e li trovi nel conteggio sopra. Zone di arrivo numerate dalla loro parte.</div>';
   }
   el.innerHTML=h;el.hidden=false;
@@ -1873,9 +1922,9 @@ function buildXlsx(){
     RS.forEach(function(q){rr.push([rotName(q.k),q.so.n+q.bp.n,q.so.w,q.so.n,q.bp.w,q.bp.n,q.us,q.them,q.us-q.them,q.rec.tot?xPct(q.rec['+']/q.rec.tot):'',q.rec.tot,q.att.tot?xPct((q.att['+']-q.att['-'])/q.att.tot):'',q.att.tot])});add('Rotazioni',rr,[22])}}
   if(state.adv){var SB=setBlocks(state.events);if(SB.length){var sr=[['Palleggio','Attaccante','Alzate','% alzate','Attacchi','Punti','Errori','Eff. attacco']];
     SB.forEach(function(b0){b0.rows.forEach(function(r){sr.push([b0.p+' '+pname(b0.p),r.n+' '+pname(r.n),r.sets,r.sets?xPct(r.sp):'',r.a,r.pl,r.er,r.a?xPct(r.ef):''])});sr.push([b0.p+' '+pname(b0.p),'Totale',b0.zt,'',b0.T.a,b0.T.pl,b0.T.er,b0.T.a?xPct(b0.T.ef):''])});add('Alzate',sr,[20,20])}}
-  var az=[['Set','Scambio','Ora','Atleta','Fondamentale','Esito','Simbolo','Dettaglio','Zona partenza','Zona arrivo','Alzata a','Punto']];
-  state.events.forEach(function(e){var d=new Date(e.t||0);az.push([e.set,e.ri!=null?e.ri+1:'',e.t?hhmm(e.t):'',who(e),fd(e.f)?fd(e.f).n:e.f,lab(e),e.f==='OE'?'':osym(e),zoneText(e),e.z&&e.z.a||'',e.z&&e.z.b||'',e.tg!=null?e.tg+' '+pname(e.tg):'',e.pt==='us'?'Noi':e.pt==='them'?'Loro':''])});
-  add('Azioni',az,[5,8,7,20,16,24,8,22,8,8,18,7]);
+  var az=[['Set','Scambio','Ora','Atleta','Fondamentale','Esito','Simbolo','Dettaglio','Zona partenza','Zona arrivo','Alzata a','Punto','Punto esatto: da sinistra %','Punto esatto: dalla rete %']];
+  state.events.forEach(function(e){var d=new Date(e.t||0);az.push([e.set,e.ri!=null?e.ri+1:'',e.t?hhmm(e.t):'',who(e),fd(e.f)?fd(e.f).n:e.f,lab(e),e.f==='OE'?'':osym(e),zoneText(e),e.z&&e.z.a||'',e.z&&e.z.b||'',e.tg!=null?e.tg+' '+pname(e.tg):'',e.pt==='us'?'Noi':e.pt==='them'?'Loro':'',xyHas(e)?Math.round(e.xy.x*100):'',xyHas(e)?Math.round(e.xy.y*100):''])});
+  add('Azioni',az,[5,8,7,20,16,24,8,22,8,8,18,7,14,14]);
   var out=X.write(wb,{bookType:'xlsx',type:'array'});
   return new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
@@ -2335,6 +2384,14 @@ function pdfSubs(P,st){
 
 /* ---- events ---- */
 var resetArmed=false;
+document.addEventListener('pointerdown',function(ev){
+  var el=ev.target.closest&&ev.target.closest('.pcourt');if(!el||!ui.zp||(ev.button!=null&&ev.button>0))return;
+  ev.preventDefault();xyDrag={el:el,id:ev.pointerId,p:xyAt(el,ev)};try{el.setPointerCapture(ev.pointerId)}catch(x){}xyShow(el,xyDrag.p)});
+document.addEventListener('pointermove',function(ev){if(!xyDrag||ev.pointerId!==xyDrag.id||!xyDrag.el.isConnected)return;xyDrag.p=xyAt(xyDrag.el,ev);xyShow(xyDrag.el,xyDrag.p)});
+function xyEnd(ev,cancel){if(!xyDrag||ev.pointerId!==xyDrag.id)return;var d=xyDrag;xyDrag=null;
+  if(cancel){render();return}if(d.el.isConnected)d.p=xyAt(d.el,ev);xySet(d.p)}
+document.addEventListener('pointerup',function(ev){xyEnd(ev,false)});
+document.addEventListener('pointercancel',function(ev){xyEnd(ev,true)});
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-act],[data-tab],#undo,#pdf,#xlsx,#reset,#addBtn');if(!b)return;
   var a=b.getAttribute('data-act');
@@ -2374,7 +2431,7 @@ document.addEventListener('click',function(ev){
     newMatchState();persist();render();$('msg2').textContent=had?'«'+lab+'» è in Stagione. Nuova partita pronta.':'Nuova partita pronta.';return}
   if(a==='pt'){ui.evUndo=[];bump(b.getAttribute('data-side'),+b.getAttribute('data-d'));return}
   if(a==='nextset'){state.set=Math.min(5,state.set+1);persist();render();return}
-  if(a==='set'){state.set=+b.getAttribute('data-set');persist();render();return}
+  if(a==='set'){state.set=+b.getAttribute('data-set');ui.zp=null;persist();render();return}
   if(a==='adv'){state.adv=!state.adv;ui.zp=null;if(ui.fund&&funds().every(function(f){return f.k!==ui.fund}))ui.fund=null;if(funds().every(function(f){return f.k!==ui.fFund}))ui.fFund='B';persist();render();return}
   if(a==='fpl'){var fv=b.getAttribute('data-n');ui.fPl=fv===''?null:+fv;ui.zo=null;render();return}
   if(a==='zo'){var zv=+b.getAttribute('data-z');ui.zo=ui.zo===zv?null:zv;render();return}
@@ -2393,7 +2450,7 @@ document.addEventListener('click',function(ev){
     if(ze2.f==='OA'){if(ze2.z.a&&ze2.z.b){ui.flash={t:'✓ Punto avversario: '+zoneText(ze2),c:ocol(ze2)};ui.zp=null}persist();render();return}
     if(ze2.f==='A'&&ze2.sp){if(ze2.z.a){ui.flash={t:'✓ Attacco sporcato da zona '+ze2.z.a+' · '+ze2.p+' '+pname(ze2.p),c:ocol(ze2)};ui.zp=null}persist();render();return}
     if(ze2.f==='A'&&ze2.o==='-'){if(ze2.z.a&&ze2.er){ui.flash={t:'✓ Attacco sbagliato: '+aerr(ze2)+' da zona '+ze2.z.a+' · '+ze2.p+' '+pname(ze2.p),c:ocol(ze2)};ui.zp=null}persist();render();return}
-    if((ze2.f==='B'&&ze2.z.b)||(ze2.f!=='B'&&ze2.z.a&&ze2.z.b)||(ze2.f==='R'&&ze2.z.a)){ui.flash={t:(ze2.f==='R'?'✓ Ricezione in zona '+ze2.z.a:ze2.f==='B'?'✓ Battuta in zona '+ze2.z.b:'✓ Zone '+ze2.z.a+' → '+ze2.z.b)+' · '+ze2.p+' '+pname(ze2.p)+' · '+fd(ze2.f).n,c:ocol(ze2)};ui.zp=null}
+    zoneDone(ze2);
     persist();render();return}
   if(a==='player'){ui.zp=null;var pn=+b.getAttribute('data-n');ui.player=(ui.player===pn&&!ui.fund)?null:pn;if(ui.player!=null&&!ui.fund&&PHS==='rec'&&allowed(pn,'R'))ui.fund='R';render();return}
   if(a==='role'){state.roles[+b.getAttribute('data-n')]=b.getAttribute('data-r');persist();render();return}

@@ -13,6 +13,7 @@ Baseline: 20 schermate (telefono, tablet verticale/orizzontale, desktop × 5 sch
 - **Punti a mano da completare** (2/11): riga “Punto a noi/a loro · da completare” tra le azioni; schermata “Com’è stato fatto il punto?” con le stesse chip (azione nostra, errore avversario o nostro fallo).
 - **Alzata brutta** (2/11): quarto pulsante di esito per l’alzata, stesso stile arancione già usato per “Sporcato” e “Brutta”.
 - **Punto avversario su attacco** (2/11): pulsante tratteggiato rosso a tutta larghezza sopra “Errore avversario” (stesso stile di “Falli”), solo in modalità avanzata; pannello zone con i due campi già usato per i nostri attacchi; in Statistiche, nel riquadro dei falli, riga “Punti avversari su attacco” (il titolo diventa “Avversarie” se non ci sono falli).
+- **Punto esatto** (26/11): nel riquadro zone di attacco e battuta la griglia a sei pulsanti del campo avversario diventa un campo unico da toccare (colori del campo già usati per la formazione, linee delle zone e numeri in trasparenza, pallino blu sul punto scelto). Il resto del riquadro è invariato. In Statistiche → Zone, sotto la mappa esistente, la mappa “Punti esatti” con un pallino per palla.
 - **Un solo scout per partita** (2/11): chi segue una partita fatta da un'altra persona vede nella barra in alto “In diretta · scout: email” e il pulsante “Prendi lo scout” (due tocchi). Usa lo stile della barra esistente.
 
 ## Proposte estetiche facoltative (non applicate)
