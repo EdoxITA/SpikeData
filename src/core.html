@@ -373,6 +373,32 @@ tr.srow2{cursor:pointer}tr.srow2[aria-selected="true"] td{background:var(--accen
 .court.abs .pl .s{font-size:clamp(9px,2.3vw,12px)}
 .court.abs .pl .tag{font-size:10px;top:2px;right:4px}
 .court.abs .pl .pz{font-size:9px;top:2px;left:4px}
+/* campo in prospettiva: la nostra metà in primo piano, la rete e una fascia del campo avversario sullo sfondo */
+.crt .c3d{grid-column:1 / -1;position:relative;aspect-ratio:1 / 1;--c3-out:#1b2c4f;--c3-out2:#27407a;--c3-far:.5}
+.c3d>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.c3d .c3opp{position:absolute;left:50%;top:5.5%;transform:translate(-50%,-50%);max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 11px var(--f-disp);letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.8;pointer-events:none}
+.crt .c3d .pl{position:absolute;width:19.5%;height:15%;min-height:0;padding:1px;gap:0;border-radius:11px;overflow:hidden;border-color:transparent;transform:translate(-50%,-50%) scale(var(--k,1));box-shadow:0 9px 9px -5px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.25)}
+.crt .c3d .pl:active{transform:translate(-50%,-50%) scale(calc(var(--k,1)*.96))}
+.crt .c3d .pl.lib{border:2px dashed var(--accent)}
+.crt .c3d .pl.norcv{opacity:.6}
+.crt .c3d .pl.rcv{border:3px solid var(--o-hash)}
+.c3d .pl .s{line-height:1.1;font-size:clamp(9px,2.3vw,12px)}
+.c3d .pl .n{font-size:clamp(18px,4.6vw,30px)}
+.c3d .pl .tag{font-size:10px;top:2px;right:4px}
+.c3d .pl .pz{font-size:9px;top:2px;left:4px}
+.c3d .c3ball{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;z-index:300;
+  background:radial-gradient(circle at 32% 30%,#fff 0 18%,#ffd84a 19% 52%,#1460ff 53% 100%);box-shadow:0 3px 5px rgba(0,0,0,.45),inset 0 0 0 1px rgba(16,27,45,.35)}
+.c3d .c3opp.sv{max-width:70%;opacity:1;background:rgba(16,27,45,.6);padding:3px 10px 3px 6px;border-radius:999px;overflow:visible}
+.c3d .c3opp .c3ball{position:static;display:inline-block;width:14px;height:14px;margin:0 6px -3px 0}
+@media (min-width:900px){.c3d .pl .n{font-size:clamp(20px,2.2vw,32px)}.c3d .pl .s{font-size:11.5px}}
+@media (prefers-reduced-motion:no-preference){
+  .crt .c3d .pl.mv{transition:left .55s cubic-bezier(.3,.8,.3,1),top .55s cubic-bezier(.3,.8,.3,1),transform .55s cubic-bezier(.3,.8,.3,1),opacity .3s}
+  .c3d .c3ball.mv{transition:left .55s cubic-bezier(.3,.8,.3,1),top .55s cubic-bezier(.3,.8,.3,1)}
+  .c3d .c3ball{animation:c3b 1.6s ease-in-out infinite}
+  @keyframes c3b{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .crt .c3d{--c3-out:#101b2d;--c3-out2:#1b2d55}}
+:root[data-theme="dark"] .crt .c3d{--c3-out:#101b2d;--c3-out2:#1b2d55}
 @media (min-width:900px){.court.abs .pl .n{font-size:clamp(20px,2.2vw,32px)}.court.abs .pl .s{font-size:11.5px}}
 .crt .pl.deep{margin-top:16px}
 .crt .pl.rcp:not(.deep){margin-bottom:16px}
@@ -497,6 +523,10 @@ tr.srow2{cursor:pointer}tr.srow2[aria-selected="true"] td{background:var(--accen
       <div><b>Formazione e rotazioni</b><div class="note">A inizio set inserisci i sei in campo e il libero: lo scout mostra solo chi è in campo e le rotazioni si aggiornano da sole quando conquistiamo il servizio. Cambi e doppi cambi si registrano in un tocco. In Statistiche compare il rendimento per rotazione.</div></div>
       <button id="rotBtn" data-act="rot" aria-pressed="true">Attiva</button>
     </div>
+    <div class="card switch" id="c3Card" hidden>
+      <div><b>Campo in prospettiva</b><div class="note">In Scout il campo con le sei in campo è disegnato in prospettiva, con la rete e una fascia del campo avversario; le pedine si spostano con un’animazione quando la squadra ruota o cambia fase. Spento, torna il campo piatto di prima.</div></div>
+      <button id="c3Btn" data-act="c3sw" aria-pressed="true">Attivo</button>
+    </div>
     <div class="card switch">
       <div><b>Scout punti avversari</b><div class="note">In Scout compare il tasto “Punto avversario (attacco)”: segni il ruolo di chi ha attaccato (banda, opposto, centrale, palleggio: nessun nome e nessun numero) e le zone. Nel time-out trovi anche i consigli sugli avversari.</div></div>
       <button id="oppBtn" data-act="oppsw" aria-pressed="true">Attivo</button>
@@ -538,7 +568,7 @@ function two(f){return f==='R'||f==='D'}
 function ocol(e){return (e.sp||(two(e.f)&&e.o==='-'&&!e.ace))?'var(--o-minus)':COL[e.o]}
 function osym(e){return e.sp?(fd(e.f).dirtySym||'↩'):(two(e.f)&&e.ace)?'✕':OSYM[e.o]}
 
-var state={events:[],set:1,score:{},roles:{},auto:true,adv:false,extra:[],edits:{},absent:{},rally:[],first:{},lineup:{},subs:[],rot:true,opp:true,meta:{opp:'',date:'',home:''},mid:null,updated:0};
+var state={events:[],set:1,score:{},roles:{},auto:true,adv:false,extra:[],edits:{},absent:{},rally:[],first:{},lineup:{},subs:[],rot:true,opp:true,c3:true,meta:{opp:'',date:'',home:''},mid:null,updated:0};
 var ui={zo:null,zp:null,fPl:null,edit:null,msgE:'',player:null,fund:null,tab:'scout',fSet:'all',fFund:'B',flash:'',sPl:null,sFund:'B',arDel:null,lu:null,sub:null,bench:false,luAsked:{},fl:false,allF:null,ev:null,evUndo:[]};
 var docRef=null,writing=false,dirty=false,HOOK={};
 var LS='scout-garbagnate-v1';
@@ -593,7 +623,7 @@ function persist(){
 function flush(){
   if(writing||!dirty)return;
   writing=true;dirty=false;setSaveState('Salvataggio…');
-  var body={savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,opp:state.opp,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()};
+  var body={savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,opp:state.opp,c3:state.c3,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()};
   docRef.set(body).then(function(){writing=false;setSaveState('Salvato');if(dirty)flush()},
     function(){writing=false;setSaveState('Salvato su questo dispositivo (cloud non disponibile)')});
 }
@@ -649,7 +679,7 @@ function adopt(d){
   state.set=d.set||1;state.score=d.score||{};state.roles=d.roles||{};
   state.auto=d.auto!==false;state.adv=d.adv===true;state.extra=Array.isArray(d.extra)?d.extra:[];state.edits=d.edits||{};state.absent=d.absent||{};
   state.rally=Array.isArray(d.rally)?d.rally:[];state.first=d.first||{};
-  state.lineup=d.lineup||{};state.subs=Array.isArray(d.subs)?d.subs:[];state.rot=d.rot!==false;state.opp=d.opp!==false;state.meta=d.meta||{opp:'',date:'',home:''};state.mid=d.mid||null;
+  state.lineup=d.lineup||{};state.subs=Array.isArray(d.subs)?d.subs:[];state.rot=d.rot!==false;state.opp=d.opp!==false;state.c3=d.c3!==false;state.meta=d.meta||{opp:'',date:'',home:''};state.mid=d.mid||null;
   state.savedAt=typeof d.savedAt==='number'?d.savedAt:0;state.updated=typeof d.updated==='number'?d.updated:0;state.set=int(state.set,1,5)||1;state.mid=typeof state.mid==='string'?state.mid.slice(0,64):null;
   cleanRoster();
 }
@@ -941,7 +971,7 @@ function renderScout(){
     h+='<button class="pl'+rcCls(p.n)+'" data-act="player" data-n="'+p.n+'" aria-pressed="'+(ui.player===p.n)+'" aria-label="'+p.n+' '+p.s+'">'+
       '<span class="tag">'+tagOf(p.n)+'</span><span class="n">'+p.n+'</span><span class="s">'+p.s+(p.cap?' ©':'')+'</span></button>';
   });
-  $('players').innerHTML=h;
+  $('players').innerHTML=h;c3Anim();
   var fb=PHS;
   if(ui.fund&&!phOk(ui.fund))ui.fund=null;
   h='';funds().forEach(function(f){var ok=(ui.player==null||allowed(ui.player,f.k))&&phOk(f.k);
@@ -1398,6 +1428,7 @@ function renderSettings(){
   $('roles').innerHTML=h;
   var ab=$('autoBtn');ab.setAttribute('aria-pressed',state.auto);ab.textContent=state.auto?'Attivi':'Spenti';
   var av=$('advBtn');av.setAttribute('aria-pressed',state.adv);av.textContent=state.adv?'Attiva':'Spenta';
+  $('c3Card').hidden=!(state.adv&&state.rot);var cb=$('c3Btn');cb.setAttribute('aria-pressed',state.c3);cb.textContent=state.c3?'Attivo':'Spento';
   var ob=$('oppBtn');ob.setAttribute('aria-pressed',state.opp);ob.textContent=state.opp?'Attivo':'Spento';
   $('rotCard').hidden=!state.adv;var rb=$('rotBtn');rb.setAttribute('aria-pressed',state.rot);rb.textContent=state.rot?'Attiva':'Spenta';
   $('matchMeta').hidden=!state.adv;
@@ -1735,7 +1766,7 @@ function saveMatch(nm,dt){
   persist();state.savedAt=state.updated;lsSave();if(HOOK.persist)HOOK.persist();
   return ok;
 }
-function newMatchState(){state={events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,opp:state.opp,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0};
+function newMatchState(){state={events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,opp:state.opp,c3:state.c3,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0};
   ui.player=null;ui.fund=null;ui.flash='';ui.lu=null;ui.sub=null;ui.luAsked={};ui.zp=null}
 function svHtml(){
   var S=ui.sv,mt=state.meta||{},nw=S.mode==='new';
@@ -2167,16 +2198,87 @@ function fmPos(C,kind){
 function ralEv(){var set=state.set,ri=ralOf(set).length;return state.events.some(function(e){return e.set===set&&e.ri===ri&&!isFault(e)})}
 function sBtn(n,lab,cls,nohl,tg,sty){var p=pl(n),nm=p?p.s+(p.cap?' ©':''):'?';
   return '<button class="pl'+(cls||'')+(nohl?'':rcCls(n))+'" data-act="player" data-n="'+n+'" aria-pressed="'+(ui.player===n)+'" aria-label="'+n+' '+nm+'"'+(sty?' style="'+sty+'"':'')+'>'+(lab?'<span class="pz">'+lab+'</span>':'')+'<span class="tag">'+(tg||tagOf(n))+'</span><span class="n">'+n+'</span><span class="s">'+nm+'</span></button>'}
+/* ---- campo in prospettiva ----
+   Coordinate di campo: X da 0 a 1 da sinistra a destra, Y da 0 (rete) a 1 (nostro fondo campo); Y negativo = campo avversario.
+   Proiezione a un punto di fuga: più lontano = più stretto e più schiacciato. */
+var C3={ms:.10,mn:.17,vo:.5,r:.68};
+function c3P(X,Y){var D=1+C3.mn+C3.vo,z0=C3.r*D/(1-C3.r),k=z0/(z0+1+C3.mn-Y),yh=-100*C3.r/(1-C3.r);
+  return {x:50+(X-.5)*(100/(1+2*C3.ms))*k,y:yh+(100-yh)*k,k:k}}
+var c3SvgS=null;
+function c3Svg(){
+  if(c3SvgS)return c3SvgS;
+  function P(X,Y){var q=c3P(X,Y);return q.x.toFixed(2)+','+q.y.toFixed(2)}
+  function poly(pts,st){return '<polygon points="'+pts.map(function(a){return P(a[0],a[1])}).join(' ')+'" style="'+st+'"/>'}
+  function line(a,b,st){var p=c3P(a[0],a[1]),q=c3P(b[0],b[1]);return '<line x1="'+p.x.toFixed(2)+'" y1="'+p.y.toFixed(2)+'" x2="'+q.x.toFixed(2)+'" y2="'+q.y.toFixed(2)+'" vector-effect="non-scaling-stroke" style="'+st+'"/>'}
+  var m=C3.ms,v=-C3.vo,n=1+C3.mn,L='stroke:var(--court-line);stroke-linecap:round;',net=c3P(0,0),nl=c3P(-.035,0),nr=c3P(1.035,0),nh=8.5;
+  var s='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>'+
+    '<linearGradient id="c3g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c3-out2)"/><stop offset="1" stop-color="var(--c3-out)"/></linearGradient>'+
+    '<linearGradient id="c3g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
+    '<linearGradient id="c3g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c3-out2)" stop-opacity=".92"/><stop offset=".75" stop-color="var(--c3-out2)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c3-out2)" stop-opacity=".18"/></linearGradient>'+
+    '<pattern id="c3n" width="1.6" height="1.7" patternUnits="userSpaceOnUse"><path d="M0 0H1.6M0 0V1.7" vector-effect="non-scaling-stroke" style="stroke:#fff;stroke-opacity:.6;stroke-width:1;fill:none"/></pattern></defs>';
+  s+=poly([[-m,v],[1+m,v],[1+m,n],[-m,n]],'fill:url(#c3g1)');                          /* zona libera */
+  s+=poly([[0,v],[1,v],[1,1],[0,1]],'fill:var(--court)');                              /* i due campi */
+  s+=poly([[0,0],[1,0],[1,1],[0,1]],'fill:url(#c3g2)');                                /* luce sul nostro campo */
+  s+=poly([[0,v],[1,v],[1,0],[0,0]],'fill:url(#c3g3)');                                /* il campo avversario sfuma in lontananza */
+  s+=line([0,v],[0,1],L+'stroke-width:2.5')+line([1,v],[1,1],L+'stroke-width:2.5')+line([0,1],[1,1],L+'stroke-width:3');
+  s+=line([0,1/3],[1,1/3],L+'stroke-width:2.5')+line([0,-1/3],[1,-1/3],L+'stroke-width:2;opacity:.75')+line([0,0],[1,0],L+'stroke-width:2;opacity:.8');
+  /* rete: sta in piedi sulla linea centrale */
+  s+='<rect x="'+nl.x.toFixed(2)+'" y="'+(net.y-nh).toFixed(2)+'" width="'+(nr.x-nl.x).toFixed(2)+'" height="'+nh+'" style="fill:#101b2d;fill-opacity:.38"/>'+
+     '<rect x="'+nl.x.toFixed(2)+'" y="'+(net.y-nh).toFixed(2)+'" width="'+(nr.x-nl.x).toFixed(2)+'" height="'+nh+'" fill="url(#c3n)"/>'+
+     '<rect x="'+nl.x.toFixed(2)+'" y="'+(net.y-nh-.9).toFixed(2)+'" width="'+(nr.x-nl.x).toFixed(2)+'" height="1.5" rx=".5" style="fill:#fff"/>'+
+     '<rect x="'+(nl.x-.5).toFixed(2)+'" y="'+(net.y-nh-1.6).toFixed(2)+'" width="1" height="'+(nh+2.2)+'" rx=".4" style="fill:#dfe5ee"/><rect x="'+(nr.x-.5).toFixed(2)+'" y="'+(net.y-nh-1.6).toFixed(2)+'" width="1" height="'+(nh+2.2)+'" rx=".4" style="fill:#dfe5ee"/>';
+  return c3SvgS=s+'</svg>'}
+var c3Prev=null;   /* dove erano le pedine all'ultimo disegno: serve per l'animazione */
+function c3Court(C,fm,FP){
+  var Q=[],first=C.srv==='us'&&!ralEv(),kN=c3P(0,0).k,kB=c3P(0,1).k,yNet=c3P(0,0).y;
+  /* chi batte va dietro la linea di fondo con la palla; dopo la battuta rientra al suo posto */
+  if(FP)FP.forEach(function(q){var sv=q.i===0&&first;Q.push({n:q.n,X:sv?.8:q.x,Y:sv?1.075:q.y,lab:q.i===0&&first?'batte':'',cls:q.n===C.lib?' lib':'',tg:q.L,srv:q.i===0})});
+  else fmOrder(C,fm).forEach(function(q,k){Q.push({n:q.n,X:[.17,.5,.83][k%3],Y:k<3?.15:(fm!=='rot'&&k===4?.84:.7),
+    lab:fm==='rot'?(q.i+1)+(q.i===0&&C.srv==='us'?' · batte':''):(q.i===0&&first?'batte':''),cls:q.n===C.lib?' lib':'',tg:null,srv:q.i===0})});
+  Q.forEach(function(q){var p=c3P(q.X,q.Y);q.x=p.x;q.y=p.y;q.k=Math.max(.82,Math.min(1,.84+.16*(p.k-kN)/(kB-kN)));q.w=19.5*q.k;q.h=15*q.k});
+  /* le pedine non si coprono: si allontanano quel tanto che basta, restando nel campo */
+  function cl(v,lo,hi){return Math.min(hi,Math.max(lo,v))}
+  var it,a,b,g=.8;
+  for(it=0;it<200;it++){var mv=false;
+    for(a=0;a<Q.length;a++)for(b=a+1;b<Q.length;b++){var A=Q[a],B=Q[b],dx=B.x-A.x,dy=B.y-A.y,ox=(A.w+B.w)/2+g-Math.abs(dx),oy=(A.h+B.h)/2+g-Math.abs(dy);
+      if(ox>0&&oy>0){mv=true;if(ox<oy){var sx=dx>=0?1:-1;A.x-=sx*ox/2;B.x+=sx*ox/2}else{var sy=dy>=0?1:-1;A.y-=sy*oy/2;B.y+=sy*oy/2}}}
+    Q.forEach(function(q){q.x=cl(q.x,q.w/2+1,99-q.w/2);q.y=cl(q.y,yNet+q.h*.22,99.5-q.h/2)});
+    if(!mv)break}
+  var opp=(state.meta&&state.meta.opp)||'Avversari',ts=C.srv==='them'&&!ralEv(),h='<div class="c3d" data-set="'+state.set+'">'+c3Svg()+'<span class="c3opp'+(ts?' sv':'')+'">'+(ts?'<i class="c3ball"></i>':'')+opp+(ts?' · battono':'')+'</span>',ball=null;
+  Q.forEach(function(q){h+=sBtn(q.n,q.lab,q.cls,0,q.tg,'left:'+q.x.toFixed(2)+'%;top:'+q.y.toFixed(2)+'%;--k:'+q.k.toFixed(3)+';z-index:'+Math.round(q.y+10));
+    if(q.srv&&first)ball={x:q.x+q.w*.5,y:q.y-q.h*.56}});
+  if(ball)h+='<i class="c3ball" style="left:'+ball.x.toFixed(2)+'%;top:'+ball.y.toFixed(2)+'%"></i>';
+  return h+'</div>'}
+/* animazione: ogni pedina parte da dove era e scivola nella nuova posizione (rotazione, cambio di fase, cambio) */
+function c3Anim(){
+  var box=document.querySelector('#players .c3d');if(!box){c3Prev=null;return}
+  var now={set:box.getAttribute('data-set'),p:{},ball:null},old=c3Prev,els=[].slice.call(box.querySelectorAll('.pl[data-n]')),bl=box.querySelector(':scope>.c3ball'),moved=[];
+  els.forEach(function(el){now.p[el.getAttribute('data-n')]={l:el.style.left,t:el.style.top,k:el.style.getPropertyValue('--k')}});
+  if(bl)now.ball={l:bl.style.left,t:bl.style.top};
+  c3Prev=now;
+  if(!old||old.set!==now.set||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  els.forEach(function(el){var n=el.getAttribute('data-n'),o=old.p[n],c=now.p[n];
+    if(!o){el.style.opacity='0';moved.push([el,c,1]);return}
+    if(o.l===c.l&&o.t===c.t)return;
+    el.style.left=o.l;el.style.top=o.t;el.style.setProperty('--k',o.k);moved.push([el,c,0])});
+  if(bl&&old.ball&&(old.ball.l!==now.ball.l||old.ball.t!==now.ball.t)){bl.style.left=old.ball.l;bl.style.top=old.ball.t;moved.push([bl,now.ball,2])}
+  if(!moved.length)return;
+  void box.offsetWidth;   /* fissa la partenza prima di far partire il movimento */
+  requestAnimationFrame(function(){moved.forEach(function(m){var el=m[0],c=m[1];el.classList.add('mv');
+    if(m[2]===1){el.style.opacity=''}else{el.style.left=c.l;el.style.top=c.t;if(m[2]===0)el.style.setProperty('--k',c.k)}})})}
 function courtScout(C){
   var fm=fmNow(),fl=FMLAB[fm],FP=fmPos(C,fm);
-  var h='<div class="crt"><div class="rbar"><span>Rotazione <b>'+C.rot+'</b>'+(C.setter?'':' <small class="note">(senza palleggio)</small>')+(fl?' · <span class="fm">'+fl+'</span>':'')+'</span><span class="rb"><button data-act="subopen">Cambio</button><button data-act="luopen">Formazione</button></span></div><div class="court'+(FP?' abs':'')+'"><div class="net" title="rete"></div>',onc={};
+  var h='<div class="crt"><div class="rbar"><span>Rotazione <b>'+C.rot+'</b>'+(C.setter?'':' <small class="note">(senza palleggio)</small>')+(fl?' · <span class="fm">'+fl+'</span>':'')+'</span><span class="rb"><button data-act="subopen">Cambio</button><button data-act="luopen">Formazione</button></span></div>',onc={};
+  if(state.c3)h+=c3Court(C,fm,FP);
+  else{h+='<div class="court'+(FP?' abs':'')+'"><div class="net" title="rete"></div>';
   if(FP){h+='<div class="l3" title="linea dei 3 metri"></div>';
     FP.forEach(function(q){h+=sBtn(q.n,q.i===0&&C.srv==='us'&&!ralEv()?'batte':'',q.n===C.lib?' lib':'',0,q.L,'left:'+(q.x*100).toFixed(1)+'%;top:'+(q.y*100).toFixed(1)+'%')})}
   else fmOrder(C,fm).forEach(function(q,k){
     if(k===3)h+='<div class="l3" title="linea dei 3 metri"></div>';
     var lb=fm==='rot'?(q.i+1)+(q.i===0&&C.srv==='us'?' · batte':''):(q.i===0&&C.srv==='us'&&!ralEv()?'batte':'');
     h+=sBtn(q.n,lb,(q.n===C.lib?' lib':'')+(fm!=='rot'&&k===4?' deep':'')+(fm==='rec'&&k>=3?' rcp':''))});
-  h+='</div></div>';C.view.forEach(function(n){onc[n]=1});
+  h+='</div>'}
+  h+='</div>';C.view.forEach(function(n){onc[n]=1});
   if(ui.bench){h+='<div class="crt"><div class="lbl" style="grid-column:1 / -1">Panchina</div>';roster().forEach(function(p){if(!isHere(p.n)||onc[p.n])return;h+=sBtn(p.n,'','',1)});h+='</div>'}
   h+='<button class="btn" data-act="bench" style="grid-column:1 / -1;height:40px">'+(ui.bench?'Nascondi panchina':'Panchina')+'</button>';
   return h;
@@ -2467,6 +2569,7 @@ document.addEventListener('click',function(ev){
   if(a==='ffund'){ui.fFund=b.getAttribute('data-k');ui.zo=null;render();return}
   if(a==='mhome'){var hv=b.getAttribute('data-v');state.meta=state.meta||{};state.meta.home=state.meta.home===hv?'':hv;persist();render();return}
   if(a==='rot'){state.rot=!state.rot;persist();render();return}
+  if(a==='c3sw'){state.c3=!state.c3;c3Prev=null;persist();render();return}
   if(a==='oppsw'){state.opp=!state.opp;if(ui.zp&&ui.zp.e.f==='OA')ui.zp=null;persist();render();return}
   if(a==='sfund'){ui.sFund=b.getAttribute('data-k');render();return}
   if(a==='spl'){var sn=+b.getAttribute('data-n');ui.sPl=ui.sPl===sn?null:sn;render();return}

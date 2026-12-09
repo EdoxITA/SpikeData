@@ -1,5 +1,8 @@
 # Changelog
 
+## Non pubblicato
+- Campo in prospettiva nello Scout (con formazione e rotazioni attive): la nostra metà in primo piano, la rete e una fascia del campo avversario sullo sfondo. Le pedine restano i tasti delle atlete (numero, cognome, ruolo) e scivolano nella nuova posizione quando la squadra ruota, cambia fase o entra un cambio. Chi batte va dietro la linea di fondo con la palla; quando battono gli avversari la palla compare accanto al loro nome. Interruttore “Campo in prospettiva” in Impostazioni (attivo di partenza) per tornare al campo piatto. Con “riduci movimento” attivo sul dispositivo non ci sono animazioni.
+
 ## Versione 32 · 26 novembre 2026
 - Nuovo tasto “Punto avversario: ace”: punto a loro e punto esatto del nostro campo in cui è caduta la battuta (tocco, oppure tieni premuto e trascina). Anche un punto “a loro” messo a mano si può completare come ace avversario.
 - Punto avversario su attacco: anche qui il punto di caduta nel nostro campo si tocca con precisione (la zona si ricava dal punto). Il riquadro è più compatto.
