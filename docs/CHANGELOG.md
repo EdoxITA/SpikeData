@@ -2,7 +2,7 @@
 
 ## Non pubblicato
 - Rinnovo grafico generale, senza cambiare posizioni e comandi: colori dell’identità (Electric e Ink), punteggio su tabellone scuro, schede in alto a pillola, riquadri con ombra leggera, titoli e pulsanti in Barlow Condensed, tema scuro aggiornato.
-- Tabellone a tutto schermo (tasto “Tabellone” nello Scout): punteggio in grande, set vinti, parziali, chi batte; un tocco sul punteggio aggiunge il punto. Tiene lo schermo acceso dove il dispositivo lo permette. Disponibile anche a chi segue in sola visione.
+- Tabellone a tutto schermo: preparato ma **in sospeso** per scelta del proprietario (il tasto è nascosto, il codice resta).
 - Immagine del risultato (in Statistiche, accanto a PDF ed Excel): immagine 1080×1350 con risultato, parziali, punti in attacco, ace e muri. Nessun nome di atleta.
 - Regia del palleggio (Statistiche, riquadro “Alzate e attacco per palleggio”): quota delle alzate in posto 4, 3, 2 e seconda linea, con l’efficienza degli attacchi che seguono; nuovo consiglio nel time-out quando il gioco è sbilanciato.
 - Cambi secondo le regole: conteggio dei cambi del set (massimo 6, anche sul tasto “Cambio”), indicazione di chi può rientrare e al posto di chi; i cambi fuori regola restano registrabili ma sono segnalati. I cambi del libero non contano.

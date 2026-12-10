@@ -107,6 +107,7 @@ h2{font-family:var(--f-disp);font-weight:600;font-size:15px;letter-spacing:.1em;
 .fund button.opp{color:var(--o-hash);border-color:var(--o-hash)}
 .fund button.opp[data-act=opps]{grid-column:1 / -1}
 .fund .fch.oppt button{height:46px}
+.fund .fch.oppt .opl{grid-column:1 / -1;margin:2px 0 -3px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--o-err);text-align:center}
 .fund button.flt.opp[aria-pressed="true"]{background:var(--o-hash);color:#fff;border-color:var(--o-hash)}
 .fund button.flt[aria-pressed="true"]{background:var(--o-err);color:#fff;border-color:var(--o-err);border-style:solid}
 .fund button.unl{color:var(--mute);border-color:var(--line)}
@@ -409,6 +410,7 @@ tr.srow2{cursor:pointer}tr.srow2[aria-selected="true"] td{background:var(--accen
 .crt .c3d .pl.lib{border:2px dashed var(--accent)}
 .crt .c3d .pl.norcv{opacity:.6}
 .crt .c3d .pl.rcv{border:3px solid var(--o-hash)}
+.crt .c3d{container-type:inline-size}
 .c3d .pl .s{line-height:1.1;font-size:clamp(9px,2.3vw,12px)}
 .c3d .pl .n{font-size:clamp(18px,4.6vw,30px)}
 .c3d .pl .tag{font-size:10px;top:2px;right:4px}
@@ -418,6 +420,7 @@ tr.srow2{cursor:pointer}tr.srow2[aria-selected="true"] td{background:var(--accen
 .c3d .c3opp.sv{max-width:70%;opacity:1;background:rgba(16,27,45,.6);padding:3px 10px 3px 6px;border-radius:999px;overflow:visible}
 .c3d .c3opp .c3ball{position:static;display:inline-block;width:14px;height:14px;margin:0 6px -3px 0}
 @media (min-width:900px){.c3d .pl .n{font-size:clamp(20px,2.2vw,32px)}.c3d .pl .s{font-size:11.5px}}
+@supports (width:1cqw){.c3d .pl .n{font-size:clamp(13px,7.2cqw,32px)}.c3d .pl .s{font-size:clamp(7.5px,2.9cqw,12.5px)}.c3d .pl .tag{font-size:clamp(7px,2.5cqw,10.5px)}.c3d .pl .pz{font-size:clamp(7px,2.3cqw,9.5px)}}
 @media (prefers-reduced-motion:no-preference){
   .crt .c3d .pl.mv{transition:left .55s cubic-bezier(.3,.8,.3,1),top .55s cubic-bezier(.3,.8,.3,1),transform .55s cubic-bezier(.3,.8,.3,1),opacity .3s}
   .c3d .c3ball.mv{transition:left .55s cubic-bezier(.3,.8,.3,1),top .55s cubic-bezier(.3,.8,.3,1)}
@@ -523,6 +526,7 @@ th:first-child{background:color-mix(in srgb,var(--bg) 55%,var(--surface))}
 .out{border-radius:16px;background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%);box-shadow:0 2px 0 rgba(16,27,45,.2),var(--sh1)}
 .out .lb{font-family:var(--f-disp);font-size:16px;letter-spacing:.03em}
 .out:disabled{box-shadow:none}
+@media (max-width:340px){.out .lb{font-size:13.5px;line-height:1.05}}
 @media (min-width:820px){.out .lb{font-size:20px}.fund button{font-size:22px}}
 @media (max-height:500px) and (min-width:600px){.out .lb{font-size:13px}}
 
@@ -540,7 +544,8 @@ input,select{border-radius:12px}
 
 /* --- tabellone a tutto schermo --- */
 .btn.tout.bdo{border-color:var(--line);color:var(--ink)}
-@media (max-width:640px){.tobar{gap:6px}.tobar .btn.tout{padding:0 4px;font-size:16px;letter-spacing:.01em}}
+.tobar{flex-wrap:wrap;margin-top:10px}
+.tobar .btn.tout{margin-top:0;white-space:nowrap;flex:1 1 auto;padding:0 10px;font-size:17px;letter-spacing:.01em}
 .bd{position:fixed;inset:0;z-index:1000;background:#0b1424;color:#fff;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
   background-image:radial-gradient(120% 80% at 0% 0%,rgba(20,96,255,.35),transparent 60%),radial-gradient(90% 70% at 100% 100%,rgba(20,96,255,.18),transparent 60%)}
 .bd[hidden]{display:none}
@@ -558,7 +563,12 @@ input,select{border-radius:12px}
 .bdt .bdw i.on{background:currentColor;opacity:1}
 .bd .bdball{flex:none;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 18%,#ffd84a 19% 52%,#0b2a7a 53% 100%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .bdc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vmin,18px);min-width:0}
-.bdc .bdset{font:700 clamp(18px,4vmin,48px) var(--f-disp);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.bdc .bdset{display:flex;align-items:center;gap:.35em;font:700 clamp(18px,4vmin,48px) var(--f-disp);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.bdc .bdset button{width:1.5em;height:1.5em;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font:inherit;line-height:1;letter-spacing:0;padding:0 0 .12em}
+.bdc .bdset button:disabled{opacity:.25}
+.bdc .bdnext{height:auto;min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:#1460ff;color:#fff;font:700 clamp(14px,2.2vmin,22px) var(--f-disp);letter-spacing:.04em;white-space:nowrap}
+.bdc .bdover{font:600 clamp(13px,2vmin,20px) var(--f-disp);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.bdf button[aria-pressed="true"]{background:#fff;color:#0b1424;border-color:#fff}
 .bdc .bdp{display:flex;flex-direction:column;gap:clamp(3px,.8vmin,10px);font:600 clamp(14px,2.6vmin,30px) var(--f-disp);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .bdc .bdp span{display:flex;gap:.6em;justify-content:center;opacity:.8;white-space:nowrap}
 .bdc .bdp span small{opacity:.6;font-size:.8em}
@@ -665,7 +675,7 @@ input,select{border-radius:12px}
       <div class="flash" id="flash" role="status"></div>
       <div class="hint" id="hint"></div>
       <div class="zp" id="zonePanel" hidden></div>
-      <div class="tobar"><button class="btn tout" id="toBtn" data-act="tout" hidden>⏱ Time-out</button><button class="btn tout sv" id="svBtn" data-act="svopen" hidden>💾 Salva partita</button><button class="btn tout bdo" id="bdBtn" data-act="bdopen">▣ Tabellone</button></div>
+      <div class="tobar"><button class="btn tout" id="toBtn" data-act="tout" hidden>⏱ Time-out</button><button class="btn tout sv" id="svBtn" data-act="svopen" hidden>💾 Salva partita</button><button class="btn tout bdo" id="bdBtn" data-act="bdopen" hidden>▣ Tabellone</button></div>
       <div class="fbar" id="firstBar" hidden></div>
       <div class="log" id="log"></div>
     </div>
@@ -1211,12 +1221,12 @@ function renderScout(){
   if(state.adv){
     h+='<button class="flt" data-act="faults" aria-pressed="'+ui.fl+'" aria-expanded="'+ui.fl+'">Falli</button>';
     if(fb)h+='<button class="flt unl" data-act="unlock">Sblocca tutti</button>';
-    if(state.opp)h+='<div class="fch two oppt"><button class="flt" data-act="oatk">Punto avversario: attacco</button><button class="flt" data-act="oace">Punto avversario: ace</button></div>';
+    if(state.opp)h+='<div class="fch two oppt"><span class="opl">Punto avversario</span><button class="flt" data-act="oatk" aria-label="Punto avversario: attacco">Attacco</button><button class="flt" data-act="oace" aria-label="Punto avversario: ace">Ace</button></div>';
     h+='<button class="flt opp" data-act="opps" aria-pressed="'+!!ui.oe+'" aria-expanded="'+!!ui.oe+'">Errore avversario</button>';
     if(ui.fl){h+='<div class="fch">';FAULT.forEach(function(f){var ok=f.team||ui.player!=null;
       h+='<button class="flt" data-act="fault" data-k="'+f.k+'"'+(ok?'':' disabled')+'>'+(f.sh||f.n)+'</button>'});h+='</div>'}
     if(ui.oe){h+='<div class="fch two">';OPP.forEach(function(o){h+='<button class="flt opp" data-act="opp" data-k="'+o.k+'">'+o.n+'</button>'});h+='</div>'}
-  }else if(state.opp)h+='<div class="fch two oppt"><button class="flt" data-act="oatk">Punto avversario: attacco</button><button class="flt" data-act="oace">Punto avversario: ace</button></div>';
+  }else if(state.opp)h+='<div class="fch two oppt"><span class="opl">Punto avversario</span><button class="flt" data-act="oatk" aria-label="Punto avversario: attacco">Attacco</button><button class="flt" data-act="oace" aria-label="Punto avversario: ace">Ace</button></div>';
   $('fund').innerHTML=h;
   var ready=ui.player!=null&&ui.fund;var F=ui.fund?fd(ui.fund):null;
   h='';OUTS.forEach(function(o){
@@ -1667,7 +1677,8 @@ function renderSettings(){
   if(state.adv){var mt=state.meta||{};$('mOpp').value=mt.opp||'';$('mDate').value=mt.date||'';
     $('mHome').innerHTML=[['H','Casa'],['T','Trasferta']].map(function(o){return '<button data-act="mhome" data-v="'+o[0]+'" aria-pressed="'+(mt.home===o[0])+'">'+o[1]+'</button>'}).join('')}
 }
-/* ---- tabellone a tutto schermo ---- */
+/* ---- tabellone a tutto schermo ----
+   IN SOSPESO (10/12/2026, scelta del proprietario): il tasto #bdBtn resta nascosto; per riattivarlo basta togliere l'attributo hidden. */
 var bdPrev=null,bdLock=null;
 function usName(){var n=HOOK.teamName?HOOK.teamName():'';return n||'Noi'}
 function renderBoard(){
@@ -1675,11 +1686,12 @@ function renderBoard(){
   var set=state.set,q=sc(set),W=setsWon(),sv=srvNow(set),over=setOver(set),opp=(state.meta&&state.meta.opp)||'Avversari',ball='<i class="bdball"></i>',h,k,need=W.us>=3||W.them>=3?null:3;
   function dots(n){var d='';for(var i=0;i<3;i++)d+='<i'+(i<n?' class="on"':'')+'></i>';return d}
   function tile(side,name,pts,won){return '<button class="bdt '+(side==='us'?'us':'th')+'" data-act="pt" data-side="'+side+'" data-d="1" aria-label="Punto a '+(side==='us'?'noi':'loro')+'"><span class="bdn">'+(sv===side&&!over?ball:'')+'<span style="overflow:hidden;text-overflow:ellipsis">'+name+'</span></span><span class="bds'+(bdPrev&&bdPrev.set===set&&bdPrev[side]!==pts?' pop':'')+'">'+pts+'</span><span class="bdw">Set '+dots(won)+'</span></button>'}
-  h='<div class="bdh"><span class="bdl"><b>Spike</b>Data'+(state.meta&&state.meta.name?' · '+state.meta.name:'')+'</span><button data-act="bdclose">Chiudi</button></div><div class="bdm">'+tile('us',usName(),q.us,W.us);
-  h+='<div class="bdc"><div class="bdset">Set '+set+'</div><div class="bdp">';
+  var tU=tile('us',usName(),q.us,W.us),tT=tile('them',opp,q.them,W.them),sw=!!ui.bdSwap;
+  h='<div class="bdh"><span class="bdl"><b>Spike</b>Data'+(state.meta&&state.meta.name?' · '+state.meta.name:'')+'</span><button data-act="bdclose">Chiudi</button></div><div class="bdm">'+(sw?tT:tU);
+  h+='<div class="bdc"><div class="bdset"><button data-act="set" data-set="'+Math.max(1,set-1)+'" aria-label="Set precedente"'+(set<=1?' disabled':'')+'>‹</button><span>Set '+set+'</span><button data-act="set" data-set="'+Math.min(5,set+1)+'" aria-label="Set successivo"'+(set>=5?' disabled':'')+'>›</button></div>'+(over&&set<5&&need?'<button class="bdnext" data-act="nextset">Set finito · vai al set '+(set+1)+'</button>':over?'<div class="bdover">Set finito</div>':'')+'<div class="bdp">';
   for(k=1;k<=5;k++){var r=sc(k),w=setOver(k);if(k!==set&&(r.us||r.them))h+='<span class="'+(w==='us'?'w':'')+'"><small>'+k+'°</small><b>'+r.us+'</b>–<b>'+r.them+'</b></span>'}
-  h+='</div></div>'+tile('them',opp,q.them,W.them)+'</div>';
-  h+='<div class="bdf"><span>Tocca un punteggio per aggiungere un punto</span><span class="bdmin"><button data-act="pt" data-side="us" data-d="-1" aria-label="Togli un punto a noi">− noi</button><button data-act="pt" data-side="them" data-d="-1" aria-label="Togli un punto a loro">− loro</button></span></div>';
+  h+='</div></div>'+(sw?tU:tT)+'</div>';
+  h+='<div class="bdf"><span>Tocca un punteggio per aggiungere un punto</span><span class="bdmin"><button data-act="bdswap" aria-pressed="'+sw+'" aria-label="Inverti i lati">⇄ Lati</button><button data-act="pt" data-side="us" data-d="-1" aria-label="Togli un punto a noi">− noi</button><button data-act="pt" data-side="them" data-d="-1" aria-label="Togli un punto a loro">− loro</button></span></div>';
   el.innerHTML=h;el.hidden=false;bdPrev={set:set,us:q.us,them:q.them}}
 function boardOpen(on){
   ui.bd=!!on;
@@ -2923,6 +2935,7 @@ document.addEventListener('click',function(ev){
   if(a==='opp'){addOpp(b.getAttribute('data-k'));return}
   if(a==='bdopen'){boardOpen(true);return}
   if(a==='bdclose'){boardOpen(false);return}
+  if(a==='bdswap'){ui.bdSwap=!ui.bdSwap;render();return}
   if(a==='oatk'){addOppAtk(false);return}
   if(a==='oace'){addOppAtk(true);return}
   if(a==='unlock'){ui.allF=state.set+':'+ralOf(state.set).length;render();return}
@@ -3503,7 +3516,7 @@ HOOK.ro=function(b,a){
   var other=CL.role!=='viewer'?scoutOther():null;
   if(!CL.team||(CL.role!=='viewer'&&!other))return false;
   if(b.hasAttribute('data-tab')||b.id==='pdf'||b.id==='xlsx'||b.id==='resImg')return false;
-  if(a&&(/^cl/.test(a)||['fset','ffund','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose'].indexOf(a)>=0))return false;
+  if(a&&(/^cl/.test(a)||['fset','ffund','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose','bdswap'].indexOf(a)>=0))return false;
   ui.flash={t:other?'Questa partita la sta seguendo come scout '+scoutName(other)+': la vedi in diretta. Per subentrare tocca «Prendi lo scout» in alto.':'Sei in sola visione: vedi la partita in diretta ma non puoi modificarla.',c:'var(--mute)'};render();return true;
 };
 

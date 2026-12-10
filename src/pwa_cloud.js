@@ -237,7 +237,7 @@ HOOK.ro=function(b,a){
   var other=CL.role!=='viewer'?scoutOther():null;
   if(!CL.team||(CL.role!=='viewer'&&!other))return false;
   if(b.hasAttribute('data-tab')||b.id==='pdf'||b.id==='xlsx'||b.id==='resImg')return false;
-  if(a&&(/^cl/.test(a)||['fset','ffund','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose'].indexOf(a)>=0))return false;
+  if(a&&(/^cl/.test(a)||['fset','ffund','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose','bdswap'].indexOf(a)>=0))return false;
   ui.flash={t:other?'Questa partita la sta seguendo come scout '+scoutName(other)+': la vedi in diretta. Per subentrare tocca «Prendi lo scout» in alto.':'Sei in sola visione: vedi la partita in diretta ma non puoi modificarla.',c:'var(--mute)'};render();return true;
 };
 
