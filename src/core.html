@@ -415,6 +415,102 @@ tr.srow2{cursor:pointer}tr.srow2[aria-selected="true"] td{background:var(--accen
 .oplist button{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:600}
 .mf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 @media (max-width:640px){.mf{grid-template-columns:1fr}}
+/* ============ Rinnovo grafico (dicembre 2026): solo aspetto, stesse posizioni e stessi comandi ============
+   Identità SpikeData: Electric #1460FF e Ink #101B2D, titoli in Barlow Condensed. */
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --ink:#101b2d; --mute:#5b6779; --line:#d7dde8;
+  --accent:#1460ff; --accent-ink:#ffffff; --accent-soft:#e1eaff;
+  --sb:#101b2d; --sb-ink:#ffffff; --sb-line:rgba(255,255,255,.2); --sb-soft:rgba(255,255,255,.09);
+  --sh1:0 1px 2px rgba(16,27,45,.07); --sh2:0 1px 2px rgba(16,27,45,.06),0 6px 18px rgba(16,27,45,.06);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a111e; --surface:#131d30; --ink:#e8eef8; --mute:#93a2b8; --line:#253349;
+  --accent:#5b8dff; --accent-ink:#06101f; --accent-soft:#182a52;
+  --sb:#16223a; --sb-ink:#ffffff; --sb-line:rgba(255,255,255,.18); --sb-soft:rgba(255,255,255,.07);
+  --sh1:0 1px 2px rgba(0,0,0,.4); --sh2:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.28)}}
+:root[data-theme="dark"]{
+  --bg:#0a111e; --surface:#131d30; --ink:#e8eef8; --mute:#93a2b8; --line:#253349;
+  --accent:#5b8dff; --accent-ink:#06101f; --accent-soft:#182a52;
+  --sb:#16223a; --sb-ink:#ffffff; --sb-line:rgba(255,255,255,.18); --sb-soft:rgba(255,255,255,.07);
+  --sh1:0 1px 2px rgba(0,0,0,.4); --sh2:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.28)}
+
+/* --- tabellone --- */
+.team{margin-top:0;color:var(--sb-ink)}
+.team>div{display:flex;flex-direction:column;align-items:center;line-height:1}
+.team .lbl{position:static;transform:none;margin:0 0 2px;color:var(--sb-ink);opacity:.72;font-family:var(--f-disp);font-size:13px;letter-spacing:.16em}
+.team .pts{transform:none;color:var(--sb-ink);font-size:58px}
+.team .step{background:var(--sb-soft);border-color:var(--sb-line);color:var(--sb-ink)}
+.team .step.plus{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+@media (min-width:641px){
+  .scorebar{background:var(--sb);border-radius:18px;padding:10px 14px;box-shadow:var(--sh2)}
+  .scorebar>.sets{margin-top:0}
+  .scorebar .sets button{background:var(--sb-soft);border-color:var(--sb-line);color:var(--sb-ink)}
+  .scorebar .sets button[aria-pressed="true"]{background:#fff;color:#101b2d;border-color:#fff}
+}
+@media (max-width:640px){
+  .team,.team.right{background:var(--sb);border-radius:16px;padding:7px 8px;box-shadow:var(--sh2)}
+  .team .lbl{font-size:11px}
+  .team .pts{font-size:42px}
+  header.top{padding-block:8px 0}
+}
+@media (max-height:500px) and (min-width:600px){.scorebar{padding:5px 10px;border-radius:14px}.team .pts{font-size:34px}.team .lbl{font-size:10px;margin:0}}
+@media (max-width:360px){.team .pts{font-size:36px}}
+.sets button{box-shadow:var(--sh1);font-weight:700}
+.setbanner{border-radius:14px;border-color:transparent;background:var(--accent-soft);color:var(--ink)}
+
+/* --- schede in alto: selettore a pillola --- */
+.tabs{gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:3px;box-shadow:var(--sh1)}
+.tabs button{border:0;border-radius:11px;padding:9px 0;font-family:var(--f-disp);font-weight:600;font-size:17px;letter-spacing:.03em;color:var(--mute)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tabs.four button,.tabs.five button{font-size:16px}
+@media (max-width:640px){.tabs button{padding:8px 0;font-size:16px}}
+@media (max-width:480px){.tabs button{flex:1 1 auto;min-width:0;padding-inline:5px}.tabs.five button{font-size:14.5px;letter-spacing:0}.tabs.four button{font-size:15.5px}}
+@media (max-width:370px){.tabs.five button{font-size:13.5px;padding-inline:3px}}
+@media (max-height:500px) and (min-width:600px){.tabs button{padding:5px 0;font-size:15px}}
+.bar2{margin-top:2px}
+.undo{border-radius:14px;box-shadow:var(--sh1)}
+header.top{border-bottom:0;padding-bottom:8px}
+
+/* --- titoli di sezione --- */
+h2{display:flex;align-items:center;gap:8px;color:var(--mute)}
+h2::before{content:"";flex:none;width:14px;height:3px;border-radius:2px;background:var(--accent)}
+
+/* --- riquadri --- */
+.card,.log,.tw,.zmap,.fbar,.cllist{border-radius:16px;box-shadow:var(--sh2);border-color:var(--line)}
+.zp{border-radius:16px;box-shadow:var(--sh2)}
+.card.switch{align-items:center}
+.zsum,.to .tile,.to .ins div{border-radius:12px}
+th{background:color-mix(in srgb,var(--bg) 55%,var(--surface))}
+th:first-child{background:color-mix(in srgb,var(--bg) 55%,var(--surface))}
+
+/* --- atleti, fondamentali, esiti --- */
+.pl{border-radius:16px;box-shadow:var(--sh1)}
+.pl[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent-soft),var(--sh1)}
+.fund button{border-radius:14px;box-shadow:var(--sh1);font-family:var(--f-disp);font-weight:600;font-size:21px;letter-spacing:.03em}
+.fund button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent-soft)}
+.fund button:disabled{box-shadow:none}
+.fund button.flt{font-size:17px;letter-spacing:.02em;box-shadow:none;background:transparent}
+.fund .fch button{font-size:16.5px}
+@media (max-width:640px){.fund button{font-size:18.5px}.fund button.flt{font-size:16px}.fund .fch button{font-size:15.5px}}
+@media (max-height:500px) and (min-width:600px){.fund button{font-size:16.5px}}
+.out{border-radius:16px;background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%);box-shadow:0 2px 0 rgba(16,27,45,.2),var(--sh1)}
+.out .lb{font-family:var(--f-disp);font-size:16px;letter-spacing:.03em}
+.out:disabled{box-shadow:none}
+@media (min-width:820px){.out .lb{font-size:20px}.fund button{font-size:22px}}
+@media (max-height:500px) and (min-width:600px){.out .lb{font-size:13px}}
+
+/* --- pulsanti e pillole --- */
+.btn{border-radius:14px;box-shadow:var(--sh1);font-family:var(--f-disp);font-weight:600;font-size:18px;letter-spacing:.03em}
+.btn.solid{box-shadow:0 2px 0 rgba(16,27,45,.22)}
+.chips button{box-shadow:var(--sh1)}
+.chips button[aria-pressed="true"]{box-shadow:none}
+.chips button.lnk{box-shadow:none}
+.rbar button,.zph .zskip,.ed,.mrow .mb button,.oplist button{box-shadow:var(--sh1)}
+.here,.switch button{font-family:var(--f-disp);font-size:17px;letter-spacing:.03em}
+input,select{border-radius:12px}
+.log .badge{border-radius:8px}
+.sin h1{letter-spacing:.01em}
+
 </style>
 
 <div class="wrap">
