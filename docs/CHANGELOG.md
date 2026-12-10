@@ -1,6 +1,6 @@
 # Changelog
 
-## Non pubblicato
+## Versione 33 · 10 dicembre 2026
 - Rinnovo grafico generale, senza cambiare posizioni e comandi: colori dell’identità (Electric e Ink), punteggio su tabellone scuro, schede in alto a pillola, riquadri con ombra leggera, titoli e pulsanti in Barlow Condensed, tema scuro aggiornato.
 - Tabellone a tutto schermo: preparato ma **in sospeso** per scelta del proprietario (il tasto è nascosto, il codice resta).
 - Immagine del risultato (in Statistiche, accanto a PDF ed Excel): immagine 1080×1350 con risultato, parziali, punti in attacco, ace e muri. Nessun nome di atleta.
