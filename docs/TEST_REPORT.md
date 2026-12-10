@@ -31,6 +31,7 @@ Ambiente: Chromium headless (Playwright) su Linux, viewport simulati di telefono
 | **t34** | Punti avversari per ruolo: chip, zona proposta, salvataggio, elenco, dati dopo ricarica, consigli nel time-out, tabella in Statistiche, ruolo aggiunto dopo, interruttore (anche in modalità semplice) | 38/38 |
 | **t35** | Ace avversario: punto a loro, punto esatto nel nostro campo (tocco e trascinamento), zona ricavata, elenco, ricarica, consiglio nel time-out, Statistiche e mappa, correzione, punto a mano completato come ace, eliminazione; punto esatto anche per l’attacco avversario | 38/38 |
 | **t36** | Campo in prospettiva su telefono, telefono piccolo e tablet: sei pedine, tocco, rotazione con animazione (fotogramma intermedio), battitore dietro la linea con la palla, tutte le rotazioni in battuta, ricezione e attacco senza sovrapposizioni e con pedine di almeno 44×38 px, cambio set, interruttore, movimento ridotto | 49/49 |
+| **t37** | Tabellone a tutto schermo (apertura, nomi, parziali, palla di chi batte, punto con un tocco, togli punto, dimensioni), cambi secondo le regole (conteggio, rientro solo per il sostituto, limite di 6, fuori regola segnalato ma registrabile, libero escluso), regia (quote che sommano a 100%), immagine del risultato (PNG 1080×1350) | 58/58 |
 | SQL locale `sec_test_scout` | Blocco scout, subentro, ruoli (sola visione non subentra), archiviazione | 15/15 |
 | Tutte le suite precedenti | regressione | tutte superate |
 

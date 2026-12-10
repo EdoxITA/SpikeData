@@ -230,13 +230,14 @@ function upArch(all){
   if(!jobs.length)return;
   Promise.all(jobs).then(function(){clSave();clStatus()},function(e){CL.msg=clErr(e);clSave()});
 }
+HOOK.teamName=function(){var t=CL.team&&CL.teams?CL.teams.filter(function(x){return x.id===CL.team})[0]:null;return t?cleanS(t.name,40):''};
 HOOK.persist=function(){if(CL.team){if(canWrite())schedUp();else clStatus()}};
 HOOK.arch=function(){if(CL.team&&canWrite()){clearTimeout(CL.tAr);CL.tAr=setTimeout(function(){upArch(false)},800)}};
 HOOK.ro=function(b,a){
   var other=CL.role!=='viewer'?scoutOther():null;
   if(!CL.team||(CL.role!=='viewer'&&!other))return false;
-  if(b.hasAttribute('data-tab')||b.id==='pdf'||b.id==='xlsx')return false;
-  if(a&&(/^cl/.test(a)||['fset','ffund','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone'].indexOf(a)>=0))return false;
+  if(b.hasAttribute('data-tab')||b.id==='pdf'||b.id==='xlsx'||b.id==='resImg')return false;
+  if(a&&(/^cl/.test(a)||['fset','ffund','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose'].indexOf(a)>=0))return false;
   ui.flash={t:other?'Questa partita la sta seguendo come scout '+scoutName(other)+': la vedi in diretta. Per subentrare tocca «Prendi lo scout» in alto.':'Sei in sola visione: vedi la partita in diretta ma non puoi modificarla.',c:'var(--mute)'};render();return true;
 };
 
