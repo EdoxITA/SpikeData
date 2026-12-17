@@ -138,6 +138,7 @@ cards = '''<section id="paneSet" class="wrap" hidden>
 s = rep1('<section id="paneSet" class="wrap" hidden>', cards, s)
 teamcards = '''<section id="paneTeam" class="wrap" hidden>
     <div class="card" id="teamCloud"></div>
+    <div id="kitTeam"></div>
 '''
 s = rep1('<section id="paneTeam" class="wrap" hidden>', teamcards, s)
 s = rep1('    <div class="card"><h2>Partita</h2>', '''    <div class="card" id="impCard"><h2>Importa la distinta</h2>

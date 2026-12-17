@@ -1,5 +1,18 @@
 # Changelog
 
+## Versione 35 · 17 dicembre 2026
+- Scout ridisegnato sui riferimenti grafici: barra dell’app con marchio, navigazione, Time-out, Annulla e menu «⋯»; tabellone blu notte con nomi delle squadre, punti grandi, scelta del set, chi batte e rotazione. I «−» del punteggio e Formazione (su telefono) sono nel menu «⋯».
+- Campo in prospettiva: parquet con listelli, bordo petrolio, rete con banda, antenne e pali imbottiti; campo blu notte nel tema scuro. Il parquet riempie il riquadro e il campo prende l’altezza che resta sullo schermo.
+- Maglie al posto delle pedine: numero grande dentro il petto (più piccolo se ha due cifre), sotto cognome e ruolo; due angoli e una spunta per chi è selezionato, etichetta piena per chi riceve, pallone per chi batte. Il libero ha la sua divisa.
+- Layout: telefono in una colonna con navigazione in basso e atleta, fondamentale e voti nella prima schermata; tablet a due colonne già da 700 px; PC a tre colonne con le ultime azioni. Fondamentali su due righe, voti in schede bianche 3 × 2, avversario in un gruppo a parte sotto i voti, «Sblocca tutti» e legenda nelle intestazioni.
+- Ultime azioni con simbolo su fondo tenue, chi, cosa e punteggio del momento (solo se i conti tornano con il tabellone).
+- Identità della squadra (Impostazioni e Squadra): stemma facoltativo (PNG, JPG, WebP, ridotto a 256 px), colori di maglia e dettagli per giocatori di campo e libero, interruttore Canotta indipendente, anteprima sul campo, Salva, Annulla, Ripristina colori, avviso se le maglie si confondono. È una preferenza personale legata a utente + squadra: non entra nei dati della partita, della rosa o della squadra, e gli altri membri non la vedono.
+- Importazione privata di una divisa da file (solo dopo l’accesso e con una squadra scelta), con disegno sulla maglia attivabile o no. Nessuna grafica di squadra è inclusa nell’app pubblica.
+- Maglia accanto a ogni atleta in Squadra (con il conto dei presenti) e nelle righe delle Statistiche; stemma sul tabellone.
+- Statistiche: riquadro con la percentuale principale, «quanti su quanti» e di cosa è fatta (es. ricezione: 12 perfette e 8 positive su 32 = 62,5%), riquadri colorati con la distribuzione dei voti.
+- Sincronizzazione delle preferenze personali tra dispositivi, attiva solo dopo aver creato la tabella `user_team_prefs` (script a parte, non in questa repository).
+- Corretto: le pedine non si separavano quando chi batte veniva riportato dentro il campo (errore già presente prima); i riquadri che scorrono da soli non finiscono più sotto la navigazione.
+
 ## Versione 34 · 17 dicembre 2026
 - Scala di valutazione federale (dalle lezioni del corso “Pallavolo e rilevazione statistica”): battuta, ricezione e attacco si valutano con sei voti (# + ! − / =), l’alzata con quattro (# + − =). Resta un tocco per azione. Sotto i tasti c’è “Cosa vuol dire ogni voto”. Interruttore in Impostazioni (“Scala di valutazione federale”); le partite nuove partono con la scala attiva, quelle già registrate restano con gli esiti semplici.
 - Punteggio, servizio, rotazioni e statistiche di prima non cambiano: ogni voto scrive anche l’esito semplice corrispondente (es. attacco “/” = errore murato, ricezione “=” = ace subito).

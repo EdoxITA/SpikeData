@@ -230,6 +230,26 @@ function upArch(all){
   if(!jobs.length)return;
   Promise.all(jobs).then(function(){clSave();clStatus()},function(e){CL.msg=clErr(e);clSave()});
 }
+/* divise e stemma: preferenza personale. La chiave è fatta con l'identificativo dell'utente che ha fatto l'accesso e con quello della squadra attiva
+   (mai con email, nomi o posizione in elenco): senza accesso vale solo «guest». */
+HOOK.kitScope=function(){return CL.user&&CL.user.id?(CL.user.id+':'+(CL.team||'-')):'guest'};
+HOOK.kitCan=function(){return !!(CL.user&&CL.user.id&&CL.team)};
+HOOK.kitWho=function(){if(!CL.user)return '';var t=CL.team&&CL.teams?CL.teams.filter(function(x){return x.id===CL.team})[0]:null;return t?cleanS(t.name,40):'il tuo accesso'};
+var KITR={k:null};
+/* legge le preferenze salvate online per (utente, squadra). Se la tabella non c'è ancora o la rete manca, resta quello che c'è sul dispositivo.
+   Una risposta che arriva dopo un cambio di account o di squadra viene scartata. */
+function kitPull(){
+  if(!cloudOn()||!CL.sb||!HOOK.kitCan())return;var k=HOOK.kitScope();if(KITR.k===k)return;KITR.k=k;
+  try{CL.sb.from('user_team_prefs').select('kit,updated').eq('user_id',CL.user.id).eq('team_id',CL.team).limit(1).then(function(r){
+    if(HOOK.kitScope()!==k)return;
+    var row=r&&!r.error&&r.data&&r.data[0];if(!row||!row.kit)return;
+    var t=Date.parse(row.updated)||0,v=kitClean(row.kit);
+    if(v&&t>kitTime(k)){kitStore(v,t,k);if(ui.kit&&ui.kit.k===k&&!kitDirty())ui.kit=null;render()}
+  },function(){})}catch(_){}}
+/* salva online le preferenze correnti; l'esito non blocca nulla: sul dispositivo sono già salvate */
+HOOK.kitPush=function(){
+  if(!cloudOn()||!CL.sb||!HOOK.kitCan())return;var k=HOOK.kitScope(),v=kitLoad();if(!v)return;
+  try{CL.sb.from('user_team_prefs').upsert({user_id:CL.user.id,team_id:CL.team,kit:v,updated:new Date(kitTime(k)||Date.now()).toISOString()}).then(function(){},function(){})}catch(_){}};
 HOOK.teamName=function(){var t=CL.team&&CL.teams?CL.teams.filter(function(x){return x.id===CL.team})[0]:null;return t?cleanS(t.name,40):''};
 HOOK.persist=function(){if(CL.team){if(canWrite())schedUp();else clStatus()}};
 HOOK.arch=function(){if(CL.team&&canWrite()){clearTimeout(CL.tAr);CL.tAr=setTimeout(function(){upArch(false)},800)}};
@@ -237,7 +257,7 @@ HOOK.ro=function(b,a){
   var other=CL.role!=='viewer'?scoutOther():null;
   if(!CL.team||(CL.role!=='viewer'&&!other))return false;
   if(b.hasAttribute('data-tab')||b.id==='pdf'||b.id==='xlsx'||b.id==='resImg')return false;
-  if(a&&(/^cl/.test(a)||['fset','ffund','sview','leg','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose','bdswap'].indexOf(a)>=0))return false;
+  if(a&&(/^cl/.test(a)||['fset','ffund','sview','leg','more','setmenu','kittank','kitmot','kitreset','kitcancel','kitsave','kitlogo','kitlogox','kitlogor','kitimp','kitpv','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose','bdswap'].indexOf(a)>=0))return false;
   ui.flash={t:other?'Questa partita la sta seguendo come scout '+scoutName(other)+': la vedi in diretta. Per subentrare tocca «Prendi lo scout» in alto.':'Sei in sola visione: vedi la partita in diretta ma non puoi modificarla.',c:'var(--mute)'};render();return true;
 };
 
@@ -285,12 +305,14 @@ function signUp(){var c=credOk(true);if(!c)return;clBusy(CL.sb.auth.signUp({emai
 function createTeam(){
   var nm=($('clTeamName')&&$('clTeamName').value||'').trim();
   if(!nm){CL.msg='Scrivi il nome della squadra.';renderCloud();return}
-  var first=!CLS.team&&!CL.teams.length;
+  var first=!CLS.team&&!CL.teams.length,kitOld=HOOK.kitScope();
   clBusy(CL.sb.rpc('create_team',{p_name:nm}).then(function(r){if(r.error)throw r.error;var id=r.data;
     return loadTeams().then(function(){
       CLS.askedUp=id;clSave();
       if(first||!CL.team){switchTeam(id,{carry:true});upArch(true);upRoster().catch(function(){});schedUp()}
       else switchTeam(id,{keepRoster:false});
+      var kd=(ui.kit&&ui.kit.k===kitOld)?kitClean(ui.kit.d):null,kv=kd||(function(){try{var raw=localStorage.getItem(kitKey(kitOld));return raw?kitClean(JSON.parse(raw)):null}catch(_){return null}})();
+      if(kv&&JSON.stringify(kv)!==JSON.stringify(kitClean(KIT0))){var okk=kitStore(kv);ui.kit={k:HOOK.kitScope(),d:kitCopy(kv),pv:false,msg:okk?'Stemma e divise salvati per questa squadra: li vedi solo tu.':'',err:okk?'':'La squadra è stata creata, ma stemma e divise non sono stati salvati: premi Salva per riprovare.'};if(okk)HOOK.kitPush()}
       CL.msg='Squadra «'+nm+'» creata. Ora invita il coach o chi deve vedere le partite.';CL.open=false;ui.tab='team';render();
     })})).catch(function(){});
 }
@@ -418,7 +440,7 @@ function renderAccSum(){
   el.innerHTML=CL.user?('Accesso: <b>'+escH(CL.user.email||'')+'</b>'+(t?' · squadra <b>'+escH(t.name)+'</b> ('+ROLEL[t.role].toLowerCase()+')':' · nessuna squadra')):'Non hai fatto l’accesso: le partite restano solo su questo dispositivo.';
   var bt=$('accOpenBtn');if(bt)bt.textContent=CL.user?'Apri account':'Accedi o crea un account';
 }
-HOOK.render=function(){renderAcc();renderAccSum();if(ui.tab==='team')renderTeamCloud();clStatus();renderLiveBar()};
+HOOK.render=function(){kitPull();renderAcc();renderAccSum();if(ui.tab==='team')renderTeamCloud();clStatus();renderLiveBar()};
 function renderLiveBar(){
   var el=$('clLive');if(!el)return;
   if(!cloudOn()||!CL.ready){el.hidden=true;return}
