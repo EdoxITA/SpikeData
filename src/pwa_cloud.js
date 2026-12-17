@@ -9,8 +9,8 @@ function clSave(){lsWrite(LSC,JSON.stringify(CLS))}
 function cloudOn(){return !!(SB_URL&&SB_KEY)}
 function escH(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 var ROLEL={owner:'Proprietario',editor:'Fa lo scout',viewer:'Solo visione'};
-function stBody(){return {savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,opp:state.opp,c3:state.c3,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()}}
-function freshState(){return {events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,opp:state.opp,c3:state.c3,meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0}}
+function stBody(){return {savedAt:state.savedAt||0,events:state.events,set:state.set,score:state.score,roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:state.absent,rally:state.rally,first:state.first,lineup:state.lineup,subs:state.subs,rot:state.rot,opp:state.opp,c3:state.c3,fed:state.fed,meta:state.meta,mid:state.mid,updated:state.updated||Date.now()}}
+function freshState(){return {events:[],set:1,score:{},roles:state.roles,auto:state.auto,adv:state.adv,extra:state.extra,edits:state.edits,absent:{},rally:[],first:{},lineup:{},subs:[],rot:state.rot,opp:state.opp,c3:state.c3,fed:fedPref(),meta:{name:'',opp:'',date:'',home:''},mid:null,updated:0,savedAt:0}}
 function canWrite(){return CL.team&&(CL.role==='owner'||CL.role==='editor')}
 /* ---- un solo scout per partita: chi sta scrivendo la partita in corso; gli altri la seguono in diretta ---- */
 var LOCKMS=120000;
@@ -237,7 +237,7 @@ HOOK.ro=function(b,a){
   var other=CL.role!=='viewer'?scoutOther():null;
   if(!CL.team||(CL.role!=='viewer'&&!other))return false;
   if(b.hasAttribute('data-tab')||b.id==='pdf'||b.id==='xlsx'||b.id==='resImg')return false;
-  if(a&&(/^cl/.test(a)||['fset','ffund','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose','bdswap'].indexOf(a)>=0))return false;
+  if(a&&(/^cl/.test(a)||['fset','ffund','sview','leg','zo','fpl','sfund','spl','tout','toclose','toall','bench','bkexp','gotoset','evall','evclose','evset','evback','evnone','bdopen','bdclose','bdswap'].indexOf(a)>=0))return false;
   ui.flash={t:other?'Questa partita la sta seguendo come scout '+scoutName(other)+': la vedi in diretta. Per subentrare tocca «Prendi lo scout» in alto.':'Sei in sola visione: vedi la partita in diretta ma non puoi modificarla.',c:'var(--mute)'};render();return true;
 };
 

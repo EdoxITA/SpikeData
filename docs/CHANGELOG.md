@@ -1,5 +1,18 @@
 # Changelog
 
+## Versione 34 · 17 dicembre 2026
+- Scala di valutazione federale (dalle lezioni del corso “Pallavolo e rilevazione statistica”): battuta, ricezione e attacco si valutano con sei voti (# + ! − / =), l’alzata con quattro (# + − =). Resta un tocco per azione. Sotto i tasti c’è “Cosa vuol dire ogni voto”. Interruttore in Impostazioni (“Scala di valutazione federale”); le partite nuove partono con la scala attiva, quelle già registrate restano con gli esiti semplici.
+- Punteggio, servizio, rotazioni e statistiche di prima non cambiano: ogni voto scrive anche l’esito semplice corrispondente (es. attacco “/” = errore murato, ricezione “=” = ace subito).
+- Statistiche: per battuta, ricezione, attacco e alzata tabella per voto con gli indici (battuta: positività ed efficienza; ricezione e alzata: perfette e positive; attacco: punti % ed efficienza). Le azioni senza voto compaiono sotto “n.c.”. Nel PDF tabella “Voti · scala federale”, nell’Excel foglio “Scala federale”.
+- Correzione di un’azione: con la scala attiva si sceglie il voto; punteggio e tipo di errore seguono.
+- Tipologia di errore più precisa: battuta in rete, fuori lunga, fuori a sinistra, fuori a destra, fallo di piedi; attacco murato, a rete, fuori lungo, fuori di lato, invasione. I “fuori” già registrati restano validi.
+- Palleggio (Statistiche, “Alzate e attacco per palleggio”): distribuzione secondo la qualità della ricezione, attaccante di riferimento, gioco con il ricevitore-attaccante, ripetitività (anche dopo un punto e dopo un errore). Nell’Excel foglio “Regia su ricezione”.
+- Statistiche a colpo d’occhio: sopra, i numeri chiave del fondamentale scelto (totale e indici) con una barra colorata dei voti; sotto, una riga per atleta con la sua barra (la lunghezza segue il numero di azioni). La tabella con i numeri resta, con il tasto “Tabella”. Vale anche per gli esiti semplici. I set stanno su una riga, i fondamentali su una riga che scorre.
+- Impostazioni: un elenco solo con veri interruttori, una riga di spiegazione e il testo completo dietro “Come funziona”.
+- Squadra: una riga per atleta con numero, cognome e nome, ruolo (S1/S2, C1/C2, L1/L2) e interruttore “Presente”; si modifica toccando il nome.
+- Scout: la conferma dell’azione compare con una breve animazione su fondo colorato, la riga nuova tra le ultime azioni si evidenzia, il punteggio “salta” quando cambia; vibrazione breve dove il dispositivo la permette. Nessun comando spostato; con “riduci movimento” attivo le animazioni non partono.
+- Non inseriti, perché richiedono il video o rallentano lo scout a bordo campo: tipo di colpo (forte, piazzato, pallonetto), composizione del punto (mani fuori, toccata dal muro), specifiche di ricezione e difesa, numero di giocatori a muro, chiamate del palleggio, punti rete e basi.
+
 ## Versione 33 · 10 dicembre 2026
 - Rinnovo grafico generale, senza cambiare posizioni e comandi: colori dell’identità (Electric e Ink), punteggio su tabellone scuro, schede in alto a pillola, riquadri con ombra leggera, titoli e pulsanti in Barlow Condensed, tema scuro aggiornato.
 - Tabellone a tutto schermo: preparato ma **in sospeso** per scelta del proprietario (il tasto è nascosto, il codice resta).
