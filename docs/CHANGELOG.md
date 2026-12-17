@@ -1,5 +1,11 @@
 # Changelog
 
+## Versione 36 · 17 dicembre 2026
+- La scala federale è fissa: battuta, ricezione, attacco e alzata si valutano sempre con i voti # + ! − / =, anche nelle partite iniziate prima. Tolto l’interruttore dalle Impostazioni. Difesa, appoggio e muro restano con i loro esiti.
+- Prima di scegliere il fondamentale lo Scout mostra già i sei voti (spenti) al posto di Bene, Neutro, Errore.
+- Le partite registrate con gli esiti semplici mantengono le loro tabelle in Statistiche.
+- Corretto: nell’editor «Identità della squadra» la scelta dei colori, dello stemma e l’importazione di una divisa da file non avevano effetto, perché la pagina si ridisegnava a ogni tocco. Il file della divisa si può ora scegliere anche su iPhone.
+
 ## Versione 35 · 17 dicembre 2026
 - Scout ridisegnato sui riferimenti grafici: barra dell’app con marchio, navigazione, Time-out, Annulla e menu «⋯»; tabellone blu notte con nomi delle squadre, punti grandi, scelta del set, chi batte e rotazione. I «−» del punteggio e Formazione (su telefono) sono nel menu «⋯».
 - Campo in prospettiva: parquet con listelli, bordo petrolio, rete con banda, antenne e pali imbottiti; campo blu notte nel tema scuro. Il parquet riempie il riquadro e il campo prende l’altezza che resta sullo schermo.
